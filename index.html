@@ -446,15 +446,9 @@ function api(action, payload, retried){
         freshToken();
         /* 新しい合い言葉が取れたときだけ、送り直す */
         if(S.idToken && S.idToken !== before) return api(action, payload, true);
-        /* 取れないときはページを読み直す。ただし1回だけ。
-           liff.login() は呼ばない（すでに入っているので、ぐるぐる回り続ける） */
-        var once = false;
-        try{ once = !sessionStorage.getItem('bm_retoken'); }catch(e){ once = false; }
-        if(once){
-          try{ sessionStorage.setItem('bm_retoken','1'); }catch(e){}
-          location.reload();
-          return new Promise(function(){});
-        }
+        /* 読み直しも、ログインのやり直しもしない。
+           どちらもこの場では新しい合い言葉を取れず、画面が点滅するだけだった。
+           いちど閉じて開き直してもらうのが、いちばん確実で早い */
         throw new Error('LINEの確認が切れました。いちどLINEを閉じて、開き直してください');
       }
       throw new Error(msg);
