@@ -443,10 +443,19 @@ function api(action, payload, retried){
       /* 合い言葉が切れていたら、取り直して1回だけ送り直す */
       if(!retried && /id token/i.test(msg)){
         var before = S.idToken;
-        if(freshToken() && S.idToken !== before) return api(action, payload, true);
-        /* 取り直せないときは、入り直してもらう */
-        try{ if(window.liff && liff.login) { liff.login(); return new Promise(function(){}); } }catch(e){}
-        throw new Error('LINEの確認が切れました。いったん閉じて、もう一度開いてください');
+        freshToken();
+        /* 新しい合い言葉が取れたときだけ、送り直す */
+        if(S.idToken && S.idToken !== before) return api(action, payload, true);
+        /* 取れないときはページを読み直す。ただし1回だけ。
+           liff.login() は呼ばない（すでに入っているので、ぐるぐる回り続ける） */
+        var once = false;
+        try{ once = !sessionStorage.getItem('bm_retoken'); }catch(e){ once = false; }
+        if(once){
+          try{ sessionStorage.setItem('bm_retoken','1'); }catch(e){}
+          location.reload();
+          return new Promise(function(){});
+        }
+        throw new Error('LINEの確認が切れました。いちどLINEを閉じて、開き直してください');
       }
       throw new Error(msg);
     }
@@ -582,6 +591,7 @@ function boot(){
   liff.init({ liffId: CONFIG.LIFF_ID }).then(function(){
     if(!liff.isLoggedIn()){ liff.login(); return; }
     S.idToken = liff.getIDToken();
+    try{ sessionStorage.removeItem('bm_retoken'); }catch(e){}   /* 入り直せたので札を外す */
     return api('bootstrap', {});
   }).then(function(d){
     if(!d) return;
