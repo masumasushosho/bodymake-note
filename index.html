@@ -139,8 +139,12 @@
   }
   .tabs{display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);}
   .tab{flex:1;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:2px;font-size:12px;color:var(--sub);cursor:pointer;background:none;border:none;}
-  .tab .ico{font-size:22px;line-height:1;}
+    gap:2px;font-size:11px;color:var(--sub);cursor:pointer;background:none;border:none;
+    padding:0 2px;white-space:nowrap;}
+  .tab .ico{font-size:20px;line-height:1;}
+  .tipcard{background:var(--accent-weak);border:1px solid var(--accent);}
+  .tiprow{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.7;margin-top:4px;}
+  .tiprow span{width:20px;flex:none;text-align:center;}
   .tab.on{color:var(--accent);font-weight:700;}
 
   /* ===== トースト ===== */
@@ -278,6 +282,30 @@
   .logk{flex:0 0 72px;font-size:12px;color:#888;padding-top:2px;}
   .logv{flex:1;font-size:14px;line-height:1.6;white-space:pre-wrap;}
   .logsub{font-size:12px;color:#999;margin-top:4px;}
+  /* ワーク */
+  .workcard{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+            padding:12px 14px;margin-bottom:8px;border:1px solid var(--line);
+            border-radius:12px;background:#fff;font-size:15px;}
+  .workico{font-size:20px;}
+  .workname{flex:1;font-weight:600;}
+  .workst{font-size:11px;color:#aaa;}
+  .workst.on{color:var(--accent);}
+  .workhead{margin:18px 0 8px;padding:6px 10px;border-radius:8px;
+            background:var(--accent-weak);font-weight:700;font-size:14px;}
+  .workq{margin-bottom:12px;}
+  .workq label{display:block;font-size:13px;color:#666;margin-bottom:4px;
+               line-height:1.5;white-space:pre-wrap;}
+  .workta{width:100%;font-size:15px;line-height:1.7;padding:8px;
+          border:1px solid var(--line);border-radius:8px;box-sizing:border-box;}
+  .worktx,.worknum{width:100%;font-size:15px;padding:8px;border:1px solid var(--line);
+          border-radius:8px;box-sizing:border-box;}
+  .worknum{max-width:110px;}
+  .workrow{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;}
+  .workrowno{font-size:11px;color:#aaa;margin-bottom:6px;}
+  .workcell{margin-bottom:6px;}
+  .workcell label{display:block;font-size:11px;color:#888;margin-bottom:2px;}
+  .workcell input{width:100%;font-size:15px;padding:7px;border:1px solid var(--line);
+          border-radius:8px;box-sizing:border-box;}
   .logago{margin-left:8px;font-size:11px;font-weight:400;color:var(--accent);}
   .mn{flex:0 0 auto;min-width:42px;height:38px;padding:0 10px;border:1px solid var(--line);
       background:#fff;border-radius:10px;font-size:15px;font-weight:700;color:var(--sub);cursor:pointer;}
@@ -376,6 +404,9 @@
   <section id="view-homework" class="view hidden"></section>
 
   <section id="view-coach" class="view hidden"></section>
+
+  <!-- 画面5：ワーク（任意ページ） -->
+  <section id="view-work" class="view hidden"></section>
 </main>
 
 <!-- 下部固定：保存ボタン（画面ごとに出し分け）＋タブ -->
@@ -386,6 +417,7 @@
     <button class="tab" data-view="homework"><span class="ico">🏋️</span>宿題</button>
     <button class="tab" data-view="photo"><span class="ico">📷</span>姿勢写真</button>
     <button class="tab" data-view="trend"><span class="ico">📈</span>推移</button>
+    <button class="tab" data-view="work"><span class="ico">📒</span>ワーク</button>
   </nav>
 </div>
 
@@ -481,7 +513,7 @@ function lastView(){
 }
 function showView(name){
   S.view = name;
-  ['record','photo','karte','trend','homework','coach'].forEach(function(v){
+  ['record','photo','karte','trend','homework','coach','work'].forEach(function(v){
     $('view-'+v).classList.toggle('hidden', v!==name);
   });
   Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){
@@ -629,6 +661,7 @@ function setupTabs(){
       if(v==='homework') loadHomework();
       if(v==='karte') loadKarte();
       if(v==='trend') loadTrend();
+      if(v==='work') loadWork();
       showView(v);
       rememberView(v);
     });
@@ -677,12 +710,35 @@ var CATE_KEYS = CATE_FIELDS.map(function(f){ return f.key; });
 var CATE_OPTS = ['少ない','適量','多すぎた'];
 /* 体調は数字だけだと分かりにくいので言葉をつける */
 var COND_OPTS = [['1','絶不調'],['2','不調'],['3','普通'],['4','好調'],['5','絶好調']];
+/* 使い方が分かりにくいという声が多いので、下のタブの説明を最初に出す。
+ * 一度とじたら、その端末では出さない */
+function tipTabsHtml(){
+  try{ if(localStorage.getItem('bm_tip_tabs')==='1') return ''; }catch(e){}
+  return '<div class="card tipcard" id="tipTabs">'+
+    '<b>画面の下に5つのタブがあります</b>'+
+    '<div class="tiprow"><span>✏️</span>今日の記録　体重とできたことを書く</div>'+
+    '<div class="tiprow"><span>🏋️</span>宿題　今日やるリフォームExが出てきます</div>'+
+    '<div class="tiprow"><span>📷</span>姿勢写真　アプリから直接撮って送れます</div>'+
+    '<div class="tiprow"><span>📈</span>推移　体重とサイズのグラフ</div>'+
+    '<div class="tiprow"><span>📒</span>ワーク　目標設定・ライフサークル・読書記録など</div>'+
+    '<button class="mini" id="btnTipClose" style="margin-top:8px;">わかりました</button>'+
+    '</div>';
+}
+function bindTipTabs(){
+  var b=$('btnTipClose'); if(!b) return;
+  b.addEventListener('click',function(){
+    try{ localStorage.setItem('bm_tip_tabs','1'); }catch(e){}
+    var c=$('tipTabs'); if(c) c.parentNode.removeChild(c);
+  });
+}
+
 function renderRecord(diary){
   diary = diary || {};
   S.diary = diary;
   var part = currentPart();
 
-  var html='<div class="partsw">';
+  var html = tipTabsHtml();
+  html+='<div class="partsw">';
   ['am','pm','all'].forEach(function(p){
     html+='<button data-p="'+p+'"'+(p===part?' class="on"':'')+'>'+PART_LABEL[p]+'</button>';
   });
@@ -744,6 +800,7 @@ function renderRecord(diary){
   /* これまで書いたぶんを下に出す。自分で見返せるように */
   html+='<div id="recordlog"></div>';
   $('view-record').innerHTML=html;
+  bindTipTabs();
   loadRecordLog();
 
   CATE_KEYS.forEach(function(k){ if(inPart(k)) bindChoices('rec_'+k, diary[k]); });
@@ -804,6 +861,349 @@ function renderRecordLog(d){
   box.innerHTML=h;
   var b=$('btnLogMore');
   if(b) b.addEventListener('click',function(){ S.logOpen=!S.logOpen; renderRecordLog(S.logCache); });
+}
+
+
+/* ================= ワーク（任意ページ・ベータ） =================
+ * 痩せ体質完成ノートの、毎日ではないページをアプリに移したもの。
+ * 書くか書かないかは自由。書いたぶんはいつでも読み返せる */
+
+/* 設問の並べ方
+ *   t:'h'    見出しだけ
+ *   t:'ta'   長めに書く欄
+ *   t:'tx'   1行で書く欄
+ *   t:'n'    0〜10の点数
+ *   t:'rows' 行を足していく表（cols で列を決める）  */
+
+var CIRCLE8 = ['仕事・キャリア','お金・経済','健康','家族・パートナー',
+               '人間関係','学び・自己啓発','遊び・余暇','物理的環境'];
+
+var Q_VALUES = [
+ '尊敬する人を5人あげて、尊敬している理由も書いてください。共通点があればそれも',
+ '両親（育ててくれた人）の生き方の、どんなところが好きで、どんなところが嫌いですか',
+ '人を育てるとき、伝えたいことは何で、どんな風に育ってほしいですか。逆に伝えたくないことは',
+ '80歳の自分になったつもりで。\n「①」を恐れることに時間を使いすぎた。\n「②」のようなことにほとんど時間を使わずに来た。\n時を戻せるなら「③」に時間を使いたい',
+ 'ワクワクするとき、幸せを感じるとき、安心するときは、どんなときですか',
+ 'これまでの人生で一貫して大事にしてきたことは何ですか',
+ '「自分は人生で何を大事にしてそう？」と周りの人に聞いてみて、返ってきた言葉',
+ 'ここまでを読み返して、自分が大事にしている価値観を上位10個',
+ 'その価値観が大事な、自分なりの理由'
+];
+
+var Q_HISTORY = [
+ ['h','幼少期・小学校時代'],
+ ['ta','どんな幼少時代でしたか。どんな子どもでしたか'],
+ ['ta','大好きだったこと、夢中になってやっていたことは'],
+ ['ta','この頃どんなことに喜びを感じていましたか'],
+ ['ta','この頃よく褒められたことは'],
+ ['h','中学〜大学時代'],
+ ['ta','どんな学生時代でしたか'],
+ ['ta','クラスや部活での役回りは'],
+ ['ta','この頃よく褒められたことは'],
+ ['ta','良かれと思って言われたのに、聞かなかったことがあれば'],
+ ['h','社会人になってから'],
+ ['ta','どんな社会人生活でしたか'],
+ ['ta','会社やコミュニティでの役回りは'],
+ ['ta','この頃よく褒められたことは'],
+ ['ta','上司や目上の人の助言を聞かなかったことがあれば'],
+ ['h','これまでの人生を通して'],
+ ['ta','人生のターニングポイントはいつで、どんなことでしたか'],
+ ['ta','トラウマになっていることは。克服したこともあれば'],
+ ['ta','成功体験、成果を上げたことは。小さなことでも'],
+ ['h','これから'],
+ ['ta','「こんな人生になれば最高」を言葉にしてください']
+];
+
+var Q_STRENGTH = [
+ '3度の飯より好きなことは','これまでに時間やお金をかけてきたことは',
+ 'これから学んでみたいことは','苦手を克服した経験、乗り越えてきたことは',
+ 'よく相談されたりアドバイスを求められることは','人ができていないと気になることは',
+ 'おすすめによく上がってくるジャンルは','幼少期の思い出で一番印象に残っていることは',
+ '休日によくしていることは','時間を忘れるほど没頭することは',
+ 'ワクワクするのはどんなときですか','人からよく褒められることは',
+ '「すごい」と言われても自分ではそう思えないことは','褒められて一番嬉しいことは',
+ '褒められたい、認められたい相手はどんな人ですか','子どもの頃のコンプレックスは',
+ 'そのときにできた思い込みは','その後どんな性格になりましたか',
+ 'その体験から身につけた技術やスキルは','その技術がプラスに働いた場面と、マイナスに働いた場面は',
+ '窮地のときの、自分なりの必勝パターンは','特別な努力をしなくても人より上手くできることは',
+ '異常にこだわってしまうことは','一番リソースを費やしてきたものは',
+ 'これからもずっと高めていきたいものは','最も充実感を感じるのは何をしているときですか',
+ 'どうしてそれに充実感を感じるのですか','「これなら人の役に立てる」と言えるものは',
+ '他人に嫉妬したり羨ましいと思うことは','憧れの人物は',
+ 'その人物のどんなところに憧れていますか','物語を見て心が震えたシーンは',
+ '後から身につけた技術やスキルは','相談される内容が多い事柄は',
+ 'どういう立場にいるとき一番力を出せますか','現実的に任されることが多い立場は',
+ '今までで最も輝いていた瞬間は','逆に最もどん底だった頃は',
+ 'その体験から得られたことは','悔しくて仕方なかった経験は',
+ 'どうしてそれがそんなに悔しかったのですか','その悔しさが力になった経験は',
+ '怒りや憤りを感じることは','今も心に残っている心の傷は',
+ 'その体験が人生に与えた影響は','人生で最も重要視していることは',
+ 'どうしてそれほど重要なのですか','お金に困らなくなっても、仕事としてやりたいことは',
+ 'その仕事を通して何がどうなれば幸せですか','あなたにとって仕事とは何ですか',
+ '何時間でも話せてしまうことは','心から尊敬する人は',
+ 'その人のどんなところを尊敬していますか','尊敬するようになったきっかけは',
+ '生きている間に成し遂げたいことは','人知れず抱いている欲望は',
+ '今日が人生最後の日なら何をしますか','後の人から「どんな人だった」と語られたいですか',
+ '自伝にタイトルをつけるとしたら','墓碑に刻まれるとしたら、どんな人生として刻まれたいですか'
+];
+
+var BOOKS_INIT = [
+ ['推奨','レバレッジリーディング'],['課題','マンガでわかる７つの習慣'],
+ ['課題','NLPの基本がわかる本'],['推奨','超習慣術'],
+ ['推奨','まんがで納得 思考は現実化する'],['推奨','「後回し」にしない技術'],
+ ['推奨','マインドセット やればできるの研究'],['推奨','ユダヤ人大富豪の教え'],
+ ['推奨','ユダヤ人大富豪の教え②'],['推奨','人助け起業ミリオネアメッセンジャー'],
+ ['推奨','DIE WITH ZERO'],['推奨','シリコンバレー最重要思想家'],
+ ['推奨','まずは親を超えなさい！'],['推奨','本当の自由を手に入れる お金の大学'],
+ ['推奨','目標達成する技術'],['推奨','達成の科学']
+];
+
+/* 設問の組み立て。同じ形を何度も書かずに配列から作る */
+function qta(list, pre){
+  return list.map(function(q,i){ return {t:'ta', k:(pre+(i+1)), label:(i+1)+'. '+q}; });
+}
+function qmix(list, pre){
+  var n=0;
+  return list.map(function(r){
+    if(r[0]==='h') return {t:'h', label:r[1]};
+    n++; return {t:'ta', k:(pre+n), label:r[1]};
+  });
+}
+function circleFields(){
+  var f=[{t:'h', label:'① いまの満足度（0〜10点）'}];
+  CIRCLE8.forEach(function(x,i){ f.push({t:'n', k:'s'+i, label:x}); });
+  f.push({t:'h', label:'② 10点になるために必要なこと'});
+  CIRCLE8.forEach(function(x,i){ f.push({t:'ta', k:'a'+i, label:x}); });
+  f.push({t:'h', label:'③ 12点にするために必要なこと'});
+  CIRCLE8.forEach(function(x,i){ f.push({t:'ta', k:'b'+i, label:x}); });
+  return f;
+}
+
+var WORKS = [
+ { key:'goal', ico:'🎯', name:'目標設定',
+   note:'WOOPの法則とSMARTゴールで、ワクワクする目標を決めます。'+
+        '焦らず、集中できるときに書いてください',
+   fields:[
+    {t:'h', label:'いまの自分の言葉で'},
+    {t:'ta', k:'life',  label:'人生のゴール'},
+    {t:'ta', k:'why',   label:'ボディメイクの目的'},
+    {t:'ta', k:'body',  label:'理想のカラダ'},
+    {t:'ta', k:'y1',    label:'1年後の目標'},
+    {t:'ta', k:'kigai', label:'意気込み'},
+    {t:'h', label:'WOOPの法則'},
+    {t:'ta', k:'wish',  label:'1. Wish（願望）　1年後に達成できたらワクワクする目標。'+
+                              'いまの自分では無理だと思うことでも大丈夫です'},
+    {t:'ta', k:'out1',  label:'2. Outcome（成果）その1　達成したら何が手に入りますか'},
+    {t:'ta', k:'out2',  label:'Outcome その2'},
+    {t:'ta', k:'out3',  label:'Outcome その3'},
+    {t:'ta', k:'ob1',   label:'3. Obstacle（障害）その1　達成を邪魔するものは何ですか'},
+    {t:'ta', k:'ob2',   label:'Obstacle その2'},
+    {t:'ta', k:'ob3',   label:'Obstacle その3'},
+    {t:'ta', k:'ob4',   label:'Obstacle その4'},
+    {t:'ta', k:'ob5',   label:'Obstacle その5'},
+    {t:'ta', k:'plan',  label:'4. Plan（計画）　書き出した障害を、どう乗り越えますか'},
+    {t:'h', label:'SMARTゴール'},
+    {t:'ta', k:'smart', label:'3ヶ月後の目標。'+
+      '具体的に／数字で／努力次第で届く／人生のゴールにつながる／期限を決めて'}
+   ]},
+
+ { key:'ifthen', ico:'🔁', name:'イフゼンプラン',
+   note:'「〜したら、〜する」を決めておくと、考えずに動けます。'+
+        'イフは、すでに毎日やっていることにしてください',
+   fields:[
+    {t:'rows', k:'list', label:'イフゼン',
+     cols:[{k:'if',label:'〜したら'},{k:'then',label:'〜する'},
+           {k:'ng',label:'起きそうな困りごと'},{k:'fix',label:'そのときの対策'},
+           {k:'gift',label:'ご褒美・罰'}]}
+   ]},
+
+ { key:'wish', ico:'✨', name:'やりたいことリスト',
+   note:'一気に書かなくて大丈夫です。思いついたときに足していって、30個を目標に。'+
+        '2週間に1つ叶えるペースで',
+   fields:[
+    {t:'rows', k:'list', label:'やりたいこと',
+     cols:[{k:'cat',label:'カテゴリ'},{k:'what',label:'やりたいこと'},
+           {k:'when',label:'やる月日'},{k:'done',label:'できた'}]}
+   ]},
+
+ { key:'circle', ico:'🧭', name:'ライフサークル',
+   note:'8つのバランスが取れているほど、幸せを感じやすいと言われています。'+
+        '10点の先まで考えると、思い込みが外れます。毎月見直してください',
+   fields:circleFields() },
+
+ { key:'book', ico:'📚', name:'読書記録',
+   note:'読む前に「この本から何を得たいか」を決めると、頭に入り方が変わります。'+
+        '中古でもKindleでもAudibleでも大丈夫です',
+   fields:[
+    {t:'rows', k:'list', label:'本',
+     cols:[{k:'title',label:'本のタイトル'},{k:'st',label:'いまの状況'},
+           {k:'why',label:'読む目的'},{k:'got',label:'役に立ったこと3つ'},
+           {k:'reason',label:'役に立った理由'}],
+     init:BOOKS_INIT.map(function(b){ return {title:b[1], st:b[0]+'図書', why:'', got:'', reason:''}; })}
+   ]},
+
+ { key:'values', ico:'💎', name:'価値観',
+   note:'自分が何を大事にしているかが、はっきりします。'+
+        '難しい質問は飛ばしてOK。思い浮かんだ感情も一緒に書いてください',
+   fields:qta(Q_VALUES,'q') },
+
+ { key:'history', ico:'🕰', name:'人生の棚卸',
+   note:'幼少期から今までを振り返ります。思い出せないときは、'+
+        '通信簿を見たり、昔を知る人に聞くのがおすすめです',
+   fields:qmix(Q_HISTORY,'q') },
+
+ { key:'strength', ico:'💪', name:'強み・才能',
+   note:'60の質問です。一度で全部埋めなくて大丈夫。'+
+        '書けるところから、何日かに分けて書いてください',
+   fields:qta(Q_STRENGTH,'q') }
+];
+
+function workDef(key){
+  for(var i=0;i<WORKS.length;i++){ if(WORKS[i].key===key) return WORKS[i]; }
+  return null;
+}
+
+/* ---- 読み込み ---- */
+function loadWork(){
+  if(S.work){ renderWork(); return; }
+  $('view-work').innerHTML='<div class="card"><div class="muted">読み込んでいます…</div></div>';
+  api('getWork',{}).then(function(d){
+    S.work=(d&&d.work)||{};
+    renderWork();
+  }).catch(function(e){
+    $('view-work').innerHTML='<div class="card"><div class="muted">'+
+      '開けませんでした。もう一度ワークを押してみてください</div></div>';
+  });
+}
+
+/* ---- 入口（どのワークを書くか選ぶ） ---- */
+function renderWork(){
+  S.workOpen=null;
+  var h='<div class="card"><h2>ワーク</h2>'+
+        '<div class="ex-body" style="margin-bottom:10px;">'+
+        '痩せ体質完成ノートの、毎日ではないページです。'+
+        '書きたいときに書いてください。全部やらなくて大丈夫です</div>';
+  WORKS.forEach(function(w){
+    var v=S.work[w.key];
+    var done = v && Object.keys(v).length ? '書いたことがあります' : 'まだ';
+    h+='<button class="workcard" data-work="'+esc(w.key)+'">'+
+       '<span class="workico">'+w.ico+'</span>'+
+       '<span class="workname">'+esc(w.name)+'</span>'+
+       '<span class="workst'+(done==='まだ'?'':' on')+'">'+done+'</span>'+
+       '</button>';
+  });
+  h+='</div>';
+  $('view-work').innerHTML=h;
+  Array.prototype.forEach.call($('view-work').querySelectorAll('[data-work]'),function(b){
+    b.addEventListener('click',function(){ openWork(b.dataset.work); });
+  });
+}
+
+/* ---- 1つのワークを開く ---- */
+function openWork(key){
+  var w=workDef(key); if(!w) return;
+  S.workOpen=key;
+  var v=S.work[key]||{};
+  var h='<div class="card">'+
+        '<button class="mini" id="btnWorkBack">← ワークの一覧へ</button>'+
+        '<h2 style="margin-top:10px;">'+w.ico+' '+esc(w.name)+'</h2>'+
+        '<div class="ex-body" style="margin-bottom:12px;">'+esc(w.note)+'</div>';
+  w.fields.forEach(function(f){
+    if(f.t==='h'){ h+='<div class="workhead">'+esc(f.label)+'</div>'; return; }
+    if(f.t==='rows'){ h+=workRows(f, v[f.k]); return; }
+    h+='<div class="workq"><label for="wf-'+esc(f.k)+'">'+esc(f.label)+'</label>';
+    if(f.t==='n'){
+      h+='<input type="number" min="0" max="10" id="wf-'+esc(f.k)+'" class="worknum" '+
+         'value="'+esc(v[f.k]==null?'':v[f.k])+'" placeholder="0〜10">';
+    } else if(f.t==='tx'){
+      h+='<input type="text" id="wf-'+esc(f.k)+'" class="worktx" value="'+esc(v[f.k]||'')+'">';
+    } else {
+      h+='<textarea id="wf-'+esc(f.k)+'" class="workta" rows="3">'+esc(v[f.k]||'')+'</textarea>';
+    }
+    h+='</div>';
+  });
+  h+='<button class="main" id="btnWorkSave" style="margin-top:14px;">保存する</button>'+
+     '<div class="muted" id="workSaved" style="margin-top:6px;"></div>'+
+     '</div>';
+  $('view-work').innerHTML=h;
+  window.scrollTo(0,0);
+  $('btnWorkBack').addEventListener('click',function(){ renderWork(); });
+  $('btnWorkSave').addEventListener('click',function(){ saveWork(key); });
+  bindWorkRows(key);
+}
+
+/* ---- 行を足していく表 ---- */
+function workRows(f, saved){
+  var list = (saved && saved.length) ? saved : (f.init ? f.init.slice() : [{}]);
+  S.workRows = S.workRows || {};
+  S.workRows[f.k] = list;
+  var h='<div class="workrows" id="wr-'+esc(f.k)+'">';
+  list.forEach(function(row,i){
+    h+='<div class="workrow"><div class="workrowno">'+(i+1)+'</div>';
+    f.cols.forEach(function(c){
+      h+='<div class="workcell"><label>'+esc(c.label)+'</label>'+
+         '<input type="text" data-rk="'+esc(f.k)+'" data-ri="'+i+'" data-rc="'+esc(c.k)+'" '+
+         'value="'+esc(row[c.k]||'')+'"></div>';
+    });
+    h+='</div>';
+  });
+  h+='</div><button class="mini" data-addrow="'+esc(f.k)+'">行を足す</button>';
+  return h;
+}
+function bindWorkRows(key){
+  var box=$('view-work');
+  Array.prototype.forEach.call(box.querySelectorAll('[data-addrow]'),function(b){
+    b.addEventListener('click',function(){
+      var k=b.dataset.addrow;
+      collectWork(key);
+      S.workRows[k].push({});
+      S.work[key]=S.work[key]||{};
+      S.work[key][k]=S.workRows[k];
+      openWork(key);
+    });
+  });
+}
+
+/* ---- 画面に書かれたものを集める ---- */
+function collectWork(key){
+  var w=workDef(key); if(!w) return {};
+  var out={};
+  w.fields.forEach(function(f){
+    if(f.t==='h') return;
+    if(f.t==='rows'){
+      var rows=[];
+      (S.workRows&&S.workRows[f.k]||[]).forEach(function(_,i){
+        var row={};
+        f.cols.forEach(function(c){
+          var el=document.querySelector('[data-rk="'+f.k+'"][data-ri="'+i+'"][data-rc="'+c.k+'"]');
+          row[c.k]= el ? el.value : '';
+        });
+        rows.push(row);
+      });
+      S.workRows[f.k]=rows;
+      out[f.k]=rows;
+      return;
+    }
+    var el=$('wf-'+f.k);
+    if(el) out[f.k]=el.value;
+  });
+  return out;
+}
+
+/* ---- 保存 ---- */
+function saveWork(key){
+  var data=collectWork(key);
+  var btn=$('btnWorkSave');
+  btn.disabled=true; btn.textContent='保存中…';
+  api('saveWork',{data:{kind:key, data:data}}).then(function(){
+    S.work[key]=data;
+    btn.disabled=false; btn.textContent='保存する';
+    $('workSaved').textContent='保存しました';
+    toast('保存しました');
+  }).catch(function(e){
+    btn.disabled=false; btn.textContent='保存する';
+    toast('保存できませんでした：'+String(e.message||e));
+  });
 }
 
 function bindChoices(groupId, current){
