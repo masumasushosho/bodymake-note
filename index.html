@@ -306,6 +306,87 @@
   .workcell label{display:block;font-size:11px;color:#888;margin-bottom:2px;}
   .workcell input{width:100%;font-size:15px;padding:7px;border:1px solid var(--line);
           border-radius:8px;box-sizing:border-box;}
+  /* --- ワーク：セクションの開閉 --- */
+  .secwrap{margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .sechead{display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+           padding:12px 12px;background:var(--accent-weak);border:none;
+           font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;}
+  .sechead.open{border-bottom:1px solid var(--line);}
+  .secmark{color:var(--accent);font-size:12px;}
+  .secbody{padding:12px;}
+  /* --- ワーク：やり方の折りたたみ --- */
+  .worknote{margin-bottom:12px;}
+  .notehead{width:100%;text-align:left;padding:9px 11px;border-radius:9px;
+            border:1px dashed var(--accent);background:#fff;color:var(--accent);
+            font-size:13px;cursor:pointer;}
+  .notebody{margin-top:8px;padding:11px;border-radius:9px;background:#fafcff;
+            border:1px solid var(--line);font-size:13px;line-height:1.9;
+            white-space:pre-wrap;color:#5a6b80;}
+  /* --- ワーク：例 --- */
+  .workex{margin-top:4px;font-size:12px;line-height:1.7;color:#9aa8bb;
+          white-space:pre-wrap;}
+  .worksel1{width:100%;font-size:15px;padding:8px;border:1px solid var(--line);
+            border-radius:8px;box-sizing:border-box;background:#fff;}
+  .workrow.ex{background:#fafcff;border-style:dashed;}
+  .workrow.ex .workrowno{color:var(--accent);font-weight:700;}
+  .exval{font-size:13px;line-height:1.6;color:#9aa8bb;padding:3px 0;}
+  /* --- 保存バー（画面の下に出しっぱなし） --- */
+  .savebar{position:sticky;bottom:70px;z-index:5;display:flex;align-items:center;gap:10px;
+           padding:9px 10px;margin:6px 0 2px;border-radius:12px;
+           background:rgba(244,249,253,.94);backdrop-filter:blur(6px);
+           box-shadow:0 2px 12px rgba(58,85,120,.14);}
+  .savebar .main{flex:1;margin:0;}
+  /* --- ライフサークル --- */
+  .radarbox{padding:4px 0 10px;}
+  .radargrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .radarq label{display:block;font-size:12px;color:#666;margin-bottom:3px;}
+  /* --- 価値観リスト100 --- */
+  .ratetop{display:flex;align-items:center;gap:6px;font-size:13px;
+           margin-bottom:8px;color:#5a6b80;}
+  .ratetop .mini{white-space:nowrap;font-size:12px;padding:6px 9px;}
+  .ratetop b{color:var(--accent);font-size:16px;}
+  .vlist{max-height:440px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;}
+  .vrow{display:flex;align-items:center;gap:8px;padding:8px 10px;
+        border-bottom:1px solid #f0f5fa;}
+  .vrow:last-child{border-bottom:none;}
+  .vname{flex:1;font-size:14px;font-weight:600;color:var(--ink);line-height:1.4;}
+  .vdesc{display:block;font-size:11px;font-weight:400;color:#9aa8bb;margin-top:1px;}
+  .vrate{display:flex;gap:4px;flex:0 0 auto;}
+  .vb{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;
+      background:#fff;font-size:15px;color:#aab6c6;cursor:pointer;padding:0;}
+  .vb.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+  /* --- 順位づけ --- */
+  .rankrow{display:flex;align-items:center;gap:7px;margin-bottom:7px;}
+  .rankno{flex:0 0 38px;font-size:13px;font-weight:700;color:var(--accent);}
+  .rankval{flex:0 0 38%;font-size:14px;padding:7px;border:1px solid var(--line);
+           border-radius:8px;box-sizing:border-box;background:#fff;}
+  .rankwhy{flex:1;font-size:14px;padding:7px;border:1px solid var(--line);
+           border-radius:8px;box-sizing:border-box;min-width:0;}
+  /* --- 読書記録 --- */
+  .bookcard{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;}
+  .bookhead{display:flex;gap:10px;}
+  .bookcover{flex:0 0 62px;width:62px;border-radius:5px;align-self:flex-start;
+             box-shadow:0 1px 4px rgba(58,85,120,.18);}
+  .booknocover{flex:0 0 62px;height:88px;display:flex;align-items:center;
+               justify-content:center;font-size:26px;background:#fafcff;
+               border:1px solid var(--line);border-radius:5px;}
+  .bookinfo{flex:1;min-width:0;}
+  .booktag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:999px;
+           background:#eef5fb;color:#7d8fa6;margin-bottom:4px;}
+  .booktag.must{background:var(--accent);color:#fff;font-weight:700;}
+  .bookname{font-size:15px;font-weight:700;line-height:1.45;color:var(--ink);}
+  .bookwhy{font-size:12px;line-height:1.7;color:#7d8fa6;margin:4px 0 5px;}
+  .booklink{display:inline-block;font-size:12px;color:var(--accent);
+            text-decoration:underline;margin-bottom:6px;}
+  .bookstrow{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+  .bookstrow span{font-size:11px;color:#888;flex:0 0 auto;}
+  .bookst{flex:1;min-width:0;font-size:14px;padding:6px;border:1px solid var(--line);
+          border-radius:8px;background:#fff;}
+  .booktitle,.bookurl{width:100%;font-size:14px;padding:6px;border:1px solid var(--line);
+          border-radius:8px;box-sizing:border-box;margin-bottom:4px;}
+  .bookbody{margin-top:10px;padding-top:10px;border-top:1px solid #f0f5fa;}
+  .bookta{width:100%;font-size:15px;line-height:1.7;padding:8px;
+          border:1px solid var(--line);border-radius:8px;box-sizing:border-box;}
   .logago{margin-left:8px;font-size:11px;font-weight:400;color:var(--accent);}
   .mn{flex:0 0 auto;min-width:42px;height:38px;padding:0 10px;border:1px solid var(--line);
       background:#fff;border-radius:10px;font-size:15px;font-weight:700;color:var(--sub);cursor:pointer;}
@@ -674,8 +755,8 @@ function setupTabs(){
 /* 朝に書くもの／夜に書くもの。ここを直せば振り分けが変わる
    朝 … 起きてすぐ測るもの（夜に測ると数字がブレる）
    夜 … 1日が終わらないと決まらないもの */
-var PART_AM = ['体重','ウエスト','右もも','左もも','歩数','体調'];
-var PART_PM = ['カテ1','カテ2','カテ3','運動','その日の気づき','明日やること'];
+var PART_AM = ['体重','ウエスト','右もも','左もも','体調'];
+var PART_PM = ['歩数','カテ1','カテ2','カテ3','運動','その日の気づき','明日やること'];
 var PART_LABEL = { am:'朝', pm:'夜', all:'ぜんぶ' };
 
 /* いま朝の画面か夜の画面か。URLの ?t=am / ?t=pm が最優先、無ければ時刻で決める */
@@ -869,49 +950,173 @@ function renderRecordLog(d){
  * 書くか書かないかは自由。書いたぶんはいつでも読み返せる */
 
 /* 設問の並べ方
- *   t:'h'    見出しだけ
- *   t:'ta'   長めに書く欄
- *   t:'tx'   1行で書く欄
- *   t:'n'    0〜10の点数
- *   t:'rows' 行を足していく表（cols で列を決める）  */
+ *   t:'note'  やり方の説明（折りたたみ）
+ *   t:'h'     セクション見出し（ここから次の見出しまでを開閉する）
+ *   t:'ta'    長めに書く欄     ex: に例を書くと、欄の下に薄字で出る
+ *   t:'tx'    1行で書く欄
+ *   t:'n'     0〜10の点数
+ *   t:'rows'  行を足していく表（cols で列を決める。exrow で例の行を出す）
+ *   t:'radar' ライフサークルの八角形グラフ
+ *   t:'rate'  価値観リスト100個を ☆ ○ × で分ける
+ *   t:'rank'  1位〜10位＋理由
+ *   t:'books' 読書記録（表紙・Amazonリンク・まっすーからの一言つき）  */
 
 var CIRCLE8 = ['仕事・キャリア','お金・経済','健康','家族・パートナー',
                '人間関係','学び・自己啓発','遊び・余暇','物理的環境'];
 
+/* 価値観リスト100個。[名前, 説明] ＝ 元ノート12.価値観のリストそのまま */
+var VALUE_LIST = [
+['発見','新しいものごとを見つけ出す'],['正確性','自分の意見や信念を正しく伝える'],
+['達成','なにか重要なことを達成する'],['冒険','新しくてワクワクする体験をする'],
+['魅力','身体的な魅力を保つ'],['権力','他者に対して責任を持って指導する'],
+['影響','他人をコントロールする'],['自律','人まかせにしないで自分で決める'],
+['美','身の周りの美しいものを味わう'],['勝利','自分や相手に打ち勝つこと'],
+['挑戦','難しい仕事や問題に取り組む'],['変化','変化に富んだバラエティ豊かな人生を送る'],
+['快適さ','ストレスのない快適な人生を送る'],['誓約','絶対に破れない約束や誓いを結ぶ'],
+['思いやり','他者に心を寄せて助ける'],['貢献','世界の役に立つ'],
+['人助け','周囲の人の役に立つ'],['礼儀正しさ','他者に対して誠実で礼儀正しく接する'],
+['創造','新しくて斬新なアイディアを生む'],['信頼','信用があって頼れる人間になる'],
+['義務','自分の義務と責任を果たす'],['調和','周囲の環境と調和しながら生きる'],
+['興奮','スリルと刺激に満ちた人生を送る'],['誠実','関わった人にウソをつかず誠実に生きる'],
+['名声','有名になって存在を認められる'],['家族','幸福で愛に満ちた家庭を作る'],
+['タフネス','丈夫で強い身体を保つ'],['柔軟','新たな環境にも簡単になじむ'],
+['許し','他人を許しながら生きる'],['友情','親密で助け合える友人を作る'],
+['楽しさ','遊ぶことで人生を楽しむ'],['気前のよさ','自分の物を他人に共有する'],
+['信念','自分が正しいと思う通りに行動する'],['信教','自分を超えた存在の意思を考える'],
+['成長','良い方向への変化と成長を維持する'],['健康','健やかで体調よく生きる'],
+['協力','他者と協力して何かをする'],['正直さ','ウソをつかず正直に生きる'],
+['希望','未来に望みを持って生きる'],['謙遜','つつましい態度で生きる'],
+['ユーモア','人生や世界のユーモラスな側面を見る'],['独立','他者に依存しないで生きる'],
+['勤勉','自分の仕事に一生懸命取り組む'],['平穏','自分の内面の平和を維持する'],
+['親密','少数の人と密接な関係を築く'],['公平','全ての人を公平に扱う'],
+['知識','価値ある知識を学ぶ、または生み出す'],['余暇','自分の時間をリラックスして楽しむ'],
+['愛される','親しい人から愛される'],['愛慕','誰かに愛をあたえる'],
+['熟達','いつもの仕事・作業に習熟する'],['現在','今の瞬間に集中して生きる'],
+['慎み','過剰を避けてほどよいところを探す'],['ひとりに尽くす','唯一の愛し合える相手を見つける'],
+['反抗','権威やルールに疑問を持って挑む'],['面倒見の良さ','他人の面倒を見て育てる'],
+['オープンさ','新たな体験、発想、選択肢に心を開く'],['秩序','整理されて秩序のある人生を送る'],
+['情熱','何らかの活動に熱い感情を抱く'],['喜び','良い気分になること'],
+['人気','多くの人に好かれる'],['目的','人生の意味の方向性を定める'],
+['合理','理性と論理に従う'],['現実','現実的、実践的にふるまう'],
+['責任','責任をもって行動する'],['危険','リスクを取ってチャンスを手に入れる'],
+['ロマンス','興奮して燃えるような恋をする'],['安心','安心感を得る'],
+['受容','ありのままの自分と他人を受け入れる'],['自制','自分の行動を自分でコントロールする'],
+['自尊心','自己肯定感を持つ'],['自己認識','自分について深い理解を持つ'],
+['献身','誰かに奉仕して生きる'],['性愛','活動的で満足のいく性生活を送る'],
+['ミニマル','必要最低限のミニマルな暮らしをする'],['孤独','他人から離れて1人でいられる時間と空間を持つ'],
+['精神性','精神的に成長し成熟する'],['安定','いつも一定して穏やかな人生を送る'],
+['寛容','自分と違う存在を尊重して受け入れる'],['伝統','過去から受け継がれてきたパターンを尊重する'],
+['美徳','道徳的に正しい生活を送る'],['裕福','金持ちになる'],
+['平和','世界平和のために行動する'],['発揮','自分の能力を120%発揮して生きる'],
+['真理','真実、哲学'],['気品','凛とした存在である'],
+['ありのまま','肩肘張らずそのままの自分でいる'],['熱中','目の前のことに深く集中する'],
+['努力','ある目的のために力を尽くして励むこと'],['納得','考え抜いて決断を行う'],
+['自由','何にも縛られず思うままに生きる'],['表現','自分を世界に対して表現する'],
+['ワンネス','自分よりも大きな世界との繋がりを感じる'],['工夫','もっといいやり方を常に探す'],
+['プロフェッショナル','結果に妥協せず取り組む'],['味わう','目の前のことを深く堪能する'],
+['余裕','時間やお金にゆとりがある'],['克服','困難なことを乗り越え成長する'],
+['仲間','同じ目的に向かう同志と過ごす'],['シンプル','簡素ですっきりした生活を送る']
+];
+
+/* 課題図書・推奨図書。[区分, タイトル, Amazonリンク, 表紙のASIN, まっすーからの一言]
+   リンクは元ノート11.読書記録のものをそのまま。ASINが分かるものだけ表紙を出す */
+var BOOKS_INIT = [
+['推奨','レバレッジリーディング',
+ 'https://www.amazon.co.jp/dp/4492042695','4492042695',
+ '読書の効果を10倍にする読み方の本です！まずこれを読むと、あとの15冊の入り方が変わります'],
+['課題','マンガでわかる7つの習慣',
+ 'https://www.amazon.co.jp/dp/4800215315','4800215315',
+ '自分の人生を自分で決める、の土台です！マンガなので2時間あれば読めます'],
+['課題','NLPの基本がわかる本',
+ 'https://www.amazon.co.jp/dp/482074447X','482074447X',
+ 'セッションで話している「思い込みに気づく」の裏側が書いてあります'],
+['推奨','超習慣術',
+ 'https://www.amazon.co.jp/dp/4814920679','4814920679',
+ '続かないのは意志が弱いからではない、が分かります'],
+['推奨','まんがで納得 思考は現実化する',
+ 'https://www.amazon.co.jp/dp/4877713387','4877713387',
+ '考えたことが行動になって、行動が体になる！その順番の話です'],
+['推奨','「後回し」にしない技術',
+ 'https://www.amazon.co.jp/dp/4866513330','4866513330',
+ 'やろうと思っているのにやらない、を止める20の方法です'],
+['推奨','マインドセット やればできるの研究',
+ 'https://www.amazon.co.jp/s?k=%E3%83%9E%E3%82%A4%E3%83%B3%E3%83%89%E3%82%BB%E3%83%83%E3%83%88+%E3%82%84%E3%82%8C%E3%81%B0%E3%81%A7%E3%81%8D%E3%82%8B%E3%81%AE%E7%A0%94%E7%A9%B6','',
+ '「もう歳だから」で止まる人と、止まらない人の違いが書いてあります'],
+['推奨','ユダヤ人大富豪の教え',
+ 'https://www.amazon.co.jp/dp/4479790764','4479790764',
+ 'お金の本に見えて、生き方の選び方の本です'],
+['推奨','ユダヤ人大富豪の教え2',
+ 'https://www.amazon.co.jp/s?k=%E3%83%A6%E3%83%80%E3%83%A4%E4%BA%BA%E5%A4%A7%E5%AF%8C%E8%B1%AA%E3%81%AE%E6%95%99%E3%81%88%EF%BC%92','',
+ '1冊目のつづきです！人との関わり方が深くなります'],
+['推奨','人助け起業ミリオネアメッセンジャー',
+ 'https://www.amazon.co.jp/dp/4864715297','4864715297',
+ '自分の経験が誰かの役に立つ、という発想が生まれます'],
+['推奨','DIE WITH ZERO',
+ 'https://www.amazon.co.jp/dp/B08V112JHT','',
+ 'いつやるかを先延ばしにしない！体が動くうちにやる話です'],
+['推奨','シリコンバレー最重要思想家',
+ 'https://www.amazon.co.jp/dp/4763139797','4763139797',
+ '幸せと豊かさを、人の基準ではなく自分の頭で決める本です'],
+['推奨','まずは親を超えなさい！',
+ 'https://amzn.asia/d/1CjJLL6','',
+ '親から受け取った思い込みを、置いていくための本です'],
+['推奨','本当の自由を手に入れる お金の大学',
+ 'https://www.amazon.co.jp/dp/4023318787','4023318787',
+ 'お金の不安が減ると、自分の体に使える時間が増えます'],
+['推奨','目標達成する技術',
+ 'https://amzn.asia/d/1rBrYfd','',
+ '目標設定ワークで決めたことを、本当に達成するための具体策です'],
+['推奨','達成の科学',
+ 'https://amzn.asia/d/5mKT1ek','',
+ 'やり切る人の中で起きていることを分解した本です']
+];
+
 var Q_VALUES = [
- '尊敬する人を5人あげて、尊敬している理由も書いてください。共通点があればそれも',
- '両親（育ててくれた人）の生き方の、どんなところが好きで、どんなところが嫌いですか',
- '人を育てるとき、伝えたいことは何で、どんな風に育ってほしいですか。逆に伝えたくないことは',
- '80歳の自分になったつもりで。\n「①」を恐れることに時間を使いすぎた。\n「②」のようなことにほとんど時間を使わずに来た。\n時を戻せるなら「③」に時間を使いたい',
- 'ワクワクするとき、幸せを感じるとき、安心するときは、どんなときですか',
- 'これまでの人生で一貫して大事にしてきたことは何ですか',
- '「自分は人生で何を大事にしてそう？」と周りの人に聞いてみて、返ってきた言葉',
- 'ここまでを読み返して、自分が大事にしている価値観を上位10個',
- 'その価値観が大事な、自分なりの理由'
+ ['尊敬する人を5人あげて、尊敬している理由も書いてください。共通点があればそれも',
+  '周りの人でも、有名人でも、マンガやアニメの登場人物でもOKです'],
+ ['両親（育ててくれた人）の生き方の、どんなところが好きで、どんなところが嫌いですか',
+  '父・母・学校の先生やコーチなど、3人ぶん書けると見えてきます'],
+ ['人を育てるとき、伝えたいことは何で、どんな風に育ってほしいですか。逆に伝えたくないことは',
+  '自分が大事にしていることは、人に伝えたいことの中に出てきます'],
+ ['80歳の自分になったつもりで。\n「①」を恐れることに時間を使いすぎた。\n「②」のようなことにほとんど時間を使わずに来た。\n時を戻せるなら「③」に時間を使いたい',
+  '①人の目　②自分のための時間　③体が動くうちにやりたかったこと'],
+ ['ワクワクするとき、幸せを感じるとき、安心するときは、どんなときですか',
+  '3つに分けて書いてみてください'],
+ ['これまでの人生で一貫して大事にしてきたことは何ですか',
+  '意識していなくても、ずっと選んできたものがあります'],
+ ['「自分は人生で何を大事にしてそう？」と周りの人に聞いてみて、返ってきた言葉',
+  '自分では当たり前すぎて気づかないものが出てきます'],
+ ['ここまで書いてみて、思い浮かんだことや気づいたこと',
+  '書いている途中で思ったことが、一番の気づきになります']
 ];
 
 var Q_HISTORY = [
  ['h','幼少期・小学校時代'],
- ['ta','どんな幼少時代でしたか。どんな子どもでしたか'],
- ['ta','大好きだったこと、夢中になってやっていたことは'],
- ['ta','この頃どんなことに喜びを感じていましたか'],
- ['ta','この頃よく褒められたことは'],
+ ['ta','どんな幼少時代でしたか。どんな子どもでしたか','恥ずかしがり屋だった'],
+ ['ta','大好きだったこと、夢中になってやっていたことは','ゲームのレベル上げ'],
+ ['ta','この頃どんなことに喜びを感じていましたか','自分の得意を人に教えて、その人ができるようになること'],
+ ['ta','この頃よく褒められたことは','優しい'],
  ['h','中学〜大学時代'],
- ['ta','どんな学生時代でしたか'],
- ['ta','クラスや部活での役回りは'],
- ['ta','この頃よく褒められたことは'],
- ['ta','良かれと思って言われたのに、聞かなかったことがあれば'],
+ ['ta','どんな学生時代でしたか','真面目に勉強をした学生生活'],
+ ['ta','クラスや部活での役回りは','縁の下の力持ち、副リーダー'],
+ ['ta','この頃よく褒められたことは','話していると落ち着く'],
+ ['ta','良かれと思って言われたのに、聞かなかったことがあれば',
+  'コーチに自分のことに集中しろと言われたのに、遅れている子が心配でおせっかいを焼いていた'],
  ['h','社会人になってから'],
- ['ta','どんな社会人生活でしたか'],
- ['ta','会社やコミュニティでの役回りは'],
- ['ta','この頃よく褒められたことは'],
- ['ta','上司や目上の人の助言を聞かなかったことがあれば'],
+ ['ta','どんな社会人生活でしたか','周りの様子をうかがって空気を読んできた'],
+ ['ta','会社やコミュニティでの役回りは','困っている人の相談に乗ることが多かった'],
+ ['ta','この頃よく褒められたことは','やる気にさせるのが上手い'],
+ ['ta','上司や目上の人の助言を聞かなかったことがあれば',
+  '60点で提出していいと言われたのに、変なこだわりで100点を目指していた'],
  ['h','これまでの人生を通して'],
- ['ta','人生のターニングポイントはいつで、どんなことでしたか'],
- ['ta','トラウマになっていることは。克服したこともあれば'],
- ['ta','成功体験、成果を上げたことは。小さなことでも'],
+ ['ta','人生のターニングポイントはいつで、どんなことでしたか',
+  '一生会社員として働くつもりだったが、やりたいことをして生きたいと思って辞めた'],
+ ['ta','トラウマになっていることは。克服したこともあれば',
+  '自分に自信を持てなかったが、体が変わったことで克服できた'],
+ ['ta','成功体験、成果を上げたことは。小さなことでも',
+  '泳げなかった友達に水泳を教えて、一緒に大会に出て完走できた'],
  ['h','これから'],
- ['ta','「こんな人生になれば最高」を言葉にしてください']
+ ['ta','「こんな人生になれば最高」を言葉にしてください','']
 ];
 
 var Q_STRENGTH = [
@@ -947,115 +1152,271 @@ var Q_STRENGTH = [
  '自伝にタイトルをつけるとしたら','墓碑に刻まれるとしたら、どんな人生として刻まれたいですか'
 ];
 
-var BOOKS_INIT = [
- ['推奨','レバレッジリーディング'],['課題','マンガでわかる７つの習慣'],
- ['課題','NLPの基本がわかる本'],['推奨','超習慣術'],
- ['推奨','まんがで納得 思考は現実化する'],['推奨','「後回し」にしない技術'],
- ['推奨','マインドセット やればできるの研究'],['推奨','ユダヤ人大富豪の教え'],
- ['推奨','ユダヤ人大富豪の教え②'],['推奨','人助け起業ミリオネアメッセンジャー'],
- ['推奨','DIE WITH ZERO'],['推奨','シリコンバレー最重要思想家'],
- ['推奨','まずは親を超えなさい！'],['推奨','本当の自由を手に入れる お金の大学'],
- ['推奨','目標達成する技術'],['推奨','達成の科学']
-];
-
 /* 設問の組み立て。同じ形を何度も書かずに配列から作る */
 function qta(list, pre){
-  return list.map(function(q,i){ return {t:'ta', k:(pre+(i+1)), label:(i+1)+'. '+q}; });
+  return list.map(function(q,i){
+    var label = (typeof q === 'string') ? q : q[0];
+    var ex    = (typeof q === 'string') ? '' : (q[1] || '');
+    return {t:'ta', k:(pre+(i+1)), label:(i+1)+'. '+label, ex:ex};
+  });
+}
+/* 強み才能の60問。10問ずつのかたまりに分けて、開閉できるようにする */
+function qstrength(){
+  var f=[{t:'note', text:
+    'ワークの手順\n'+
+    '　1. 強み・才能を明確にする60の質問に答える\n'+
+    '　2. 答えてみて、自分の強みや才能、特性について気づいたことを最後にまとめる\n'+
+    '\n'+
+    '気をつけること\n'+
+    '　・集中できる環境を整えてから取り組んでください\n'+
+    '　・難しい質問は飛ばしてOKです\n'+
+    '　・一度で全部埋めなくて大丈夫！何日かに分けてください\n'+
+    '　・思い浮かんだこと、そこで思い出した気持ちも自由に書いてください'}];
+  for(var g=0; g<6; g++){
+    f.push({t:'h', label:(g*10+1)+'〜'+(g*10+10)+'の質問'});
+    for(var i=g*10; i<g*10+10; i++){
+      f.push({t:'ta', k:'q'+(i+1), label:(i+1)+'. '+Q_STRENGTH[i]});
+    }
+  }
+  f.push({t:'h', label:'まとめ　60問に答えてみて'});
+  f.push({t:'ta', k:'sum1', rows:6,
+    label:'自分の強みや才能、特性について気づいたこと、感じたこと',
+    ex:'ここが一番大事です！60問ぜんぶ埋まっていなくても、途中で書いて構いません'});
+  f.push({t:'ta', k:'sum2', rows:4,
+    label:'その強みを、これからどこで使いますか',
+    ex:'仕事でも家でも、体づくりの中でもOKです'});
+  return f;
 }
 function qmix(list, pre){
   var n=0;
   return list.map(function(r){
     if(r[0]==='h') return {t:'h', label:r[1]};
-    n++; return {t:'ta', k:(pre+n), label:r[1]};
+    n++; return {t:'ta', k:(pre+n), label:r[1], ex:(r[2]||'')};
   });
 }
 function circleFields(){
-  var f=[{t:'h', label:'① いまの満足度（0〜10点）'}];
-  CIRCLE8.forEach(function(x,i){ f.push({t:'n', k:'s'+i, label:x}); });
+  var ks=[], f=[{t:'note', text:
+    'このワークの目的\n'+
+    '　自分の理想のくらしを言葉にします\n'+
+    '\n'+
+    'ワークの手順\n'+
+    '　1. 今の自分について、8つの項目を10点満点で点数をつける\n'+
+    '　2. 各項目が10点になるために、それぞれ何が必要か言葉にする\n'+
+    '　3. さらに12点にするためには何が必要か書き出す\n'+
+    '\n'+
+    '8つのバランスが取れているほど、幸せを感じやすいと言われています！\n'+
+    '10点の先の理想まで考えると、今の思い込みが外れます。毎月見直してください'}];
+  f.push({t:'h', label:'① いまの満足度（0〜10点）'});
+  CIRCLE8.forEach(function(x,i){ ks.push('s'+i); });
+  f.push({t:'radar', ks:ks, labels:CIRCLE8});
   f.push({t:'h', label:'② 10点になるために必要なこと'});
-  CIRCLE8.forEach(function(x,i){ f.push({t:'ta', k:'a'+i, label:x}); });
+  CIRCLE8.forEach(function(x,i){ f.push({t:'ta', k:'a'+i, label:x, rows:2}); });
   f.push({t:'h', label:'③ 12点にするために必要なこと'});
-  CIRCLE8.forEach(function(x,i){ f.push({t:'ta', k:'b'+i, label:x}); });
+  CIRCLE8.forEach(function(x,i){ f.push({t:'ta', k:'b'+i, label:x, rows:2}); });
   return f;
 }
 
 var WORKS = [
  { key:'goal', ico:'🎯', name:'目標設定',
-   note:'WOOPの法則とSMARTゴールで、ワクワクする目標を決めます。'+
-        '焦らず、集中できるときに書いてください',
+   note:'WOOPの法則とSMARTゴールで、ワクワクする目標を決めます',
    fields:[
+    {t:'note', text:
+      'ワークの手順\n'+
+      '　1. 今の時点の「人生のゴール」「ボディメイクの目的」「理想のカラダ」'+
+      '「1年後の目標」「意気込み」を言葉にする\n'+
+      '　2. 言葉にした1年後の目標をWish（願望）に置いて、WOOPの法則に沿って進める\n'+
+      '　3. 次にSMARTゴールに沿って、3ヶ月後の目標を仮で決める\n'+
+      '\n'+
+      '気をつけること\n'+
+      '　・集中できる環境を整えてから取り組んでください\n'+
+      '　・自分に蓋をせず、ありのままでワクワクしながら進めてください！\n'+
+      '　・セッションではこの内容をもとに3ヶ月後の目標を決めて、'+
+      '達成までの道すじを一緒に描きます'},
     {t:'h', label:'いまの自分の言葉で'},
-    {t:'ta', k:'life',  label:'人生のゴール'},
-    {t:'ta', k:'why',   label:'ボディメイクの目的'},
-    {t:'ta', k:'body',  label:'理想のカラダ'},
-    {t:'ta', k:'y1',    label:'1年後の目標'},
-    {t:'ta', k:'kigai', label:'意気込み'},
+    {t:'ta', k:'life',  label:'人生のゴール',
+     ex:'80歳になっても自分の足で歩いて、行きたいところに行けている'},
+    {t:'ta', k:'why',   label:'ボディメイクの目的',
+     ex:'腰の痛みを気にせず、孫と出かけられる体でいるため'},
+    {t:'ta', k:'body',  label:'理想のカラダ',
+     ex:'背すじが伸びて、おなかがへこんで、去年の服が入る'},
+    {t:'ta', k:'y1',    label:'1年後の目標',
+     ex:'去年より動ける体になっていて、鏡を見るのが嫌じゃなくなっている'},
+    {t:'ta', k:'kigai', label:'意気込み',
+     ex:'途中で止まっても、やめずに戻ってくる'},
+
     {t:'h', label:'WOOPの法則'},
-    {t:'ta', k:'wish',  label:'1. Wish（願望）　1年後に達成できたらワクワクする目標。'+
-                              'いまの自分では無理だと思うことでも大丈夫です'},
-    {t:'ta', k:'out1',  label:'2. Outcome（成果）その1　達成したら何が手に入りますか'},
-    {t:'ta', k:'out2',  label:'Outcome その2'},
-    {t:'ta', k:'out3',  label:'Outcome その3'},
-    {t:'ta', k:'ob1',   label:'3. Obstacle（障害）その1　達成を邪魔するものは何ですか'},
-    {t:'ta', k:'ob2',   label:'Obstacle その2'},
-    {t:'ta', k:'ob3',   label:'Obstacle その3'},
-    {t:'ta', k:'ob4',   label:'Obstacle その4'},
-    {t:'ta', k:'ob5',   label:'Obstacle その5'},
-    {t:'ta', k:'plan',  label:'4. Plan（計画）　書き出した障害を、どう乗り越えますか'},
+    {t:'note', text:
+      'Wish（願望）　　1年後に達成できるとワクワクする目標を掲げる\n'+
+      'Outcome（成果）　達成すると自分に何のプラスがあるか、どんな理想が実現できるかを具体的に\n'+
+      'Obstacle（障害）　達成を邪魔するすべてのもの（習慣・気持ち・思い込み・過去の経験）\n'+
+      'Plan（計画）　　 その障害をどう乗り越えるか、障害ごとに書き出す'},
+    {t:'ta', k:'wish',  label:'1. Wish（願望）',
+     ex:'1年後に、自分の体を自分でコントロールできるようになっていて、'+
+        '好きな服を選ぶのが楽しい。今の自分では無理だと思うことでも大丈夫です！'},
+    {t:'ta', k:'out1',  label:'2. Outcome（成果）その1　達成したら何が手に入りますか',
+     ex:'自分に自信が持てて、周りの目を気にせず生きられる'},
+    {t:'ta', k:'out2',  label:'Outcome その2',
+     ex:'写真に写るのが嫌じゃなくなる'},
+    {t:'ta', k:'out3',  label:'Outcome その3',
+     ex:'家族に心配されなくなる'},
+    {t:'ta', k:'ob1',   label:'3. Obstacle（障害）その1　達成を邪魔するものは何ですか',
+     ex:'時間がない'},
+    {t:'ta', k:'ob2',   label:'Obstacle その2', ex:'飲み会がある'},
+    {t:'ta', k:'ob3',   label:'Obstacle その3', ex:'もう50代だから'},
+    {t:'ta', k:'ob4',   label:'Obstacle その4', ex:'太りやすい体質'},
+    {t:'ta', k:'ob5',   label:'Obstacle その5', ex:'過去に頑張ったけど変わらなかった'},
+    {t:'ta', k:'obx',   label:'その他にあれば'},
+    {t:'rows', k:'plan', label:'4. Plan（計画）　障害の番号と、考えられる対策',
+     cols:[{k:'no',label:'障害の番号'},{k:'how',label:'どうやって乗り越えるか'}],
+     exrow:{no:'1', how:'ダラダラ動画を見る時間を減らす。時短の運動を身につける。'+
+                        '人と約束をする。プロのアドバイスをもらう'}},
+
     {t:'h', label:'SMARTゴール'},
-    {t:'ta', k:'smart', label:'3ヶ月後の目標。'+
-      '具体的に／数字で／努力次第で届く／人生のゴールにつながる／期限を決めて'}
+    {t:'note', text:
+      'Specific（具体性）　誰に言っても分かる目標になっているか\n'+
+      '　　❌ 夏までに痩せる　　⭕️ 7月18日までに、おなかがへこんで去年のパンツが入る\n'+
+      '\n'+
+      'Measurable（測定可能）　数字で表されていて、できた・できなかったが分かるか\n'+
+      '　　❌ たくさん動いて食事を意識する　　⭕️ 週4日のリフォームEx、1日7000歩\n'+
+      '\n'+
+      'Achievable（達成可能）　無理すぎず、簡単すぎないか\n'+
+      '　　❌ 1ヶ月でウエスト-20cm　　❌ 3ヶ月で-3cm（簡単すぎてダレる）　⭕️ 3ヶ月で-10cm\n'+
+      '\n'+
+      'Relevant（関連性）　達成すると人生のゴールに近づくか。手段が目的になっていないか\n'+
+      '　　❌ 健康が大事なのに、2ヶ月すべて我慢の糖質制限で痩せる\n'+
+      '　　⭕️ 食事を我慢せず、動ける体を作る習慣でおなかを変える\n'+
+      '\n'+
+      'Time-bound（期限）　期限を決めているか。期間が長すぎないか\n'+
+      '　　❌ 2年後の夏にはへこませる　　⭕️ 3ヶ月後の4月1日にウエスト80→70cm'},
+    {t:'ta', k:'smart', rows:5, label:'SMARTゴールに沿った3ヶ月後の目標',
+     ex:'3ヶ月後の○月○日に、ウエスト○cm、週4日のリフォームExを続けられている状態'}
    ]},
 
  { key:'ifthen', ico:'🔁', name:'イフゼンプラン',
-   note:'「〜したら、〜する」を決めておくと、考えずに動けます。'+
-        'イフは、すでに毎日やっていることにしてください',
+   note:'「〜したら、〜する」を決めておくと、考えずに動けます',
    fields:[
+    {t:'note', text:
+      'うまく作るコツ\n'+
+      '　・最初から完璧に作らなくてOK\n'+
+      '　・イフは、すでに毎日やっていること（無意識でもやっていること）にする\n'+
+      '　・できる限り具体的にする\n'+
+      '　・毎日見る＆ときどき振り返る\n'+
+      '　・「できなかった」が続かない形にする\n'+
+      '　・「できなかった」が続いたら、すぐ作りなおす\n'+
+      '\n'+
+      'もっと続けるコツ\n'+
+      '　・ゼンの最後をイフにして、つなげていく\n'+
+      '　・否定形にしない（〜しない、は守れません）\n'+
+      '　・イフゼンの中に人を巻き込む\n'+
+      '　・守れたらご褒美、守れなかったら罰を作る\n'+
+      '　・時間で決めるイフは、スマホのアラームを鳴らす'},
+    {t:'h', label:'イフゼン'},
     {t:'rows', k:'list', label:'イフゼン',
-     cols:[{k:'if',label:'〜したら'},{k:'then',label:'〜する'},
+     cols:[{k:'xif',label:'〜したら'},{k:'then',label:'〜する'},
            {k:'ng',label:'起きそうな困りごと'},{k:'fix',label:'そのときの対策'},
-           {k:'gift',label:'ご褒美・罰'}]}
+           {k:'gift',label:'ご褒美・罰ゲーム'}],
+     exrow:{xif:'同じ姿勢で1時間たったら', then:'肩を回す、かスクワット',
+            ng:'気づいたら3時間座りっぱなし', fix:'スマートウォッチの通知を使う',
+            gift:'リフレッシュできる'}}
    ]},
 
  { key:'wish', ico:'✨', name:'やりたいことリスト',
-   note:'一気に書かなくて大丈夫です。思いついたときに足していって、30個を目標に。'+
-        '2週間に1つ叶えるペースで',
+   note:'一気に書かなくて大丈夫です。思いついたときに足して、30個を目標に',
    fields:[
+    {t:'note', text:
+      'コツ\n'+
+      '　・一気に書き出す必要はありません！30個を目標に、思いついたときに足す\n'+
+      '　・今いちばん興味があること、力を入れたいことを中心にカテゴリを選ぶ\n'+
+      '　・やりたいことが変わったら、やめても全然OK\n'+
+      '　・最初はハードルの低いものにして、達成していく感覚をつかむ\n'+
+      '　・2週間に1つを目標に叶えていく\n'+
+      '　・「毎日○○する」のような習慣は入れない（それはイフゼンプランへ）\n'+
+      '　・週に1回はリストを見返す'},
+    {t:'h', label:'やりたいこと'},
     {t:'rows', k:'list', label:'やりたいこと',
-     cols:[{k:'cat',label:'カテゴリ'},{k:'what',label:'やりたいこと'},
-           {k:'when',label:'やる月日'},{k:'done',label:'できた'}]}
+     cols:[{k:'cat',label:'カテゴリ',
+            opts:['健康','美容','趣味','家族','仕事','学び','お金','成長']},
+           {k:'what',label:'やりたいこと'},
+           {k:'when',label:'やる月日'},
+           {k:'done',label:'できた',opts:['まだ','できた','やめた']}],
+     exrow:{cat:'趣味', what:'スキューバダイビング', when:'7/4', done:'まだ'},
+     init:[{cat:'健康',what:'',when:'',done:'まだ'},
+           {cat:'美容',what:'',when:'',done:'まだ'},
+           {cat:'趣味',what:'',when:'',done:'まだ'},
+           {cat:'家族',what:'',when:'',done:'まだ'},
+           {cat:'仕事',what:'',when:'',done:'まだ'}]}
    ]},
 
  { key:'circle', ico:'🧭', name:'ライフサークル',
-   note:'8つのバランスが取れているほど、幸せを感じやすいと言われています。'+
-        '10点の先まで考えると、思い込みが外れます。毎月見直してください',
+   note:'8つのバランスを見ます。毎月やって見直してください',
    fields:circleFields() },
 
  { key:'book', ico:'📚', name:'読書記録',
-   note:'読む前に「この本から何を得たいか」を決めると、頭に入り方が変わります。'+
-        '中古でもKindleでもAudibleでも大丈夫です',
+   note:'課題図書と推奨図書です。読む前に「何を得たいか」を決めてください',
    fields:[
-    {t:'rows', k:'list', label:'本',
-     cols:[{k:'title',label:'本のタイトル'},{k:'st',label:'いまの状況'},
-           {k:'why',label:'読む目的'},{k:'got',label:'役に立ったこと3つ'},
-           {k:'reason',label:'役に立った理由'}],
-     init:BOOKS_INIT.map(function(b){ return {title:b[1], st:b[0]+'図書', why:'', got:'', reason:''}; })}
+    {t:'note', text:
+      'コツ\n'+
+      '　・まずは課題図書を読んで、アウトプットしましょう！\n'+
+      '　・書籍紹介の要約、前書き、目次、後書きを先に読んで、'+
+      '「この本を読む目的（何を得たいのか）」を決めてから読み始める\n'+
+      '　　→ 頭への入り方が変わります！\n'+
+      '　・節約したい人はメルカリ、電子書籍派はKindle、'+
+      '時間が取れない人はAudibleでもOK\n'+
+      '　・一冊の本が人生を変えることもあります！読書は最強の自己投資です\n'+
+      '　・おすすめの本があれば、まっすーにシェアしてください'},
+    {t:'books', k:'list'}
    ]},
 
  { key:'values', ico:'💎', name:'価値観',
-   note:'自分が何を大事にしているかが、はっきりします。'+
-        '難しい質問は飛ばしてOK。思い浮かんだ感情も一緒に書いてください',
-   fields:qta(Q_VALUES,'q') },
+   note:'7つの質問に答えて、100個のリストから自分の大事な言葉を選びます',
+   fields:[].concat(
+    [{t:'note', text:
+      'ワークの手順\n'+
+      '　1. 7つの質問に答えて、自分の価値観の解像度を上げる\n'+
+      '　2. 価値観リスト100個を ☆（とても重要）○（重要）×（重要でない）に分ける\n'+
+      '　3. ☆をつけたものから、大事にしている順に1位〜10位まで順位をつける\n'+
+      '　4. その価値観が大事な、自分なりの理由を書く\n'+
+      '\n'+
+      '気をつけること\n'+
+      '　・集中できる環境を整えてから取り組んでください\n'+
+      '　・難しい質問は飛ばしてOKです\n'+
+      '　・自分を大きくも小さくも見せず、ありのままで\n'+
+      '\n'+
+      '順位をつけるコツ\n'+
+      '　・☆が10個より少ないときは、○の中から重要なものを足して10個にする\n'+
+      '　・☆が11個以上のときは、似ているものを1つにまとめる\n'+
+      '　　（例：「体力」と「健康」を1つにする）\n'+
+      '　・1つずつ比べて、どちらが重要か決めていく\n'+
+      '　・比べている途中で思い浮かんだことを、メモ欄に書いてください。'+
+      'このメモが一番の気づきになります'},
+     {t:'h', label:'7つの質問'}],
+    qta(Q_VALUES,'q'),
+    [{t:'h', label:'価値観リスト100個を ☆ ○ × に分ける'},
+     {t:'rate', k:'rate'},
+     {t:'h', label:'大切にしている価値観 1位〜10位'},
+     {t:'rank', k:'rank', n:10},
+     {t:'ta', k:'memo', rows:5, label:'メモ欄',
+      ex:'比べているときに思ったこと、気づいたことを書いてください'}]
+   )},
 
  { key:'history', ico:'🕰', name:'人生の棚卸',
-   note:'幼少期から今までを振り返ります。思い出せないときは、'+
-        '通信簿を見たり、昔を知る人に聞くのがおすすめです',
-   fields:qmix(Q_HISTORY,'q') },
+   note:'幼少期から今までを振り返ります',
+   fields:[{t:'note', text:
+      'ワークの手順\n'+
+      '　1. 幼少期から今まで、自分がどんな人生を送ってきたかを振り返る\n'+
+      '　2. 振り返ったあと、これからどんな人生になれば最高か言葉にする\n'+
+      '\n'+
+      '気をつけること\n'+
+      '　・集中できる環境を整えてから取り組んでください\n'+
+      '　・自分を大きくも小さくも見せず、ありのままで\n'+
+      '　・思い出せないときは、通信簿を見たり、'+
+      '昔を知っている身近な人に聞くのがおすすめです\n'+
+      '　・思い浮かんだこと、思い出した気持ちも自由に書いてください'}]
+      .concat(qmix(Q_HISTORY,'q')) },
 
  { key:'strength', ico:'💪', name:'強み・才能',
-   note:'60の質問です。一度で全部埋めなくて大丈夫。'+
-        '書けるところから、何日かに分けて書いてください',
-   fields:qta(Q_STRENGTH,'q') }
+   note:'60の質問です。最後に、気づいたことをまとめます',
+   fields:qstrength() }
 ];
 
 function workDef(key){
@@ -1099,37 +1460,342 @@ function renderWork(){
   });
 }
 
-/* ---- 1つのワークを開く ---- */
 function openWork(key){
   var w=workDef(key); if(!w) return;
   S.workOpen=key;
   var v=S.work[key]||{};
+  S.workRows=S.workRows||{};
+  S.workRate=(v.rate && typeof v.rate==='object') ? v.rate : {};
+  S.workBooks=(v.list && typeof v.list==='object' && !Array.isArray(v.list)) ? v.list : {};
+  S.workFree=Array.isArray(v.free) ? v.free : [];
+  S.secOpen=S.secOpen||{};
+  S.secOpen[key]=S.secOpen[key]||{};
+
   var h='<div class="card">'+
         '<button class="mini" id="btnWorkBack">← ワークの一覧へ</button>'+
         '<h2 style="margin-top:10px;">'+w.ico+' '+esc(w.name)+'</h2>'+
         '<div class="ex-body" style="margin-bottom:12px;">'+esc(w.note)+'</div>';
+
+  var sec=-1, body='', first=true;
+  function closeSec(){
+    if(sec<0) return '';
+    var open = S.secOpen[key][sec]===undefined ? (sec===0) : S.secOpen[key][sec];
+    var out='<div class="secwrap"><button class="sechead'+(open?' open':'')+'" data-sec="'+sec+'">'+
+            '<span class="secmark">'+(open?'▾':'▸')+'</span>'+esc(secTitle[sec])+'</button>'+
+            '<div class="secbody"'+(open?'':' style="display:none;"')+'>'+body+'</div></div>';
+    body='';
+    return out;
+  }
+  var secTitle=[];
+
   w.fields.forEach(function(f){
-    if(f.t==='h'){ h+='<div class="workhead">'+esc(f.label)+'</div>'; return; }
-    if(f.t==='rows'){ h+=workRows(f, v[f.k]); return; }
-    h+='<div class="workq"><label for="wf-'+esc(f.k)+'">'+esc(f.label)+'</label>';
-    if(f.t==='n'){
-      h+='<input type="number" min="0" max="10" id="wf-'+esc(f.k)+'" class="worknum" '+
-         'value="'+esc(v[f.k]==null?'':v[f.k])+'" placeholder="0〜10">';
-    } else if(f.t==='tx'){
-      h+='<input type="text" id="wf-'+esc(f.k)+'" class="worktx" value="'+esc(v[f.k]||'')+'">';
-    } else {
-      h+='<textarea id="wf-'+esc(f.k)+'" class="workta" rows="3">'+esc(v[f.k]||'')+'</textarea>';
+    if(f.t==='h'){
+      h+=closeSec();
+      sec++; secTitle[sec]=f.label;
+      return;
     }
-    h+='</div>';
+    var piece=fieldHtml(f, v, key);
+    if(sec<0) h+=piece; else body+=piece;
   });
-  h+='<button class="main" id="btnWorkSave" style="margin-top:14px;">保存する</button>'+
-     '<div class="muted" id="workSaved" style="margin-top:6px;"></div>'+
-     '</div>';
+  h+=closeSec();
+
+  h+='</div>'+
+     '<div class="savebar"><button class="main" id="btnWorkSave">保存する</button>'+
+     '<span class="muted" id="workSaved"></span></div>';
   $('view-work').innerHTML=h;
   window.scrollTo(0,0);
   $('btnWorkBack').addEventListener('click',function(){ renderWork(); });
   $('btnWorkSave').addEventListener('click',function(){ saveWork(key); });
+
+  /* セクションの開閉 */
+  Array.prototype.forEach.call($('view-work').querySelectorAll('[data-sec]'),function(b){
+    b.addEventListener('click',function(){
+      var i=b.dataset.sec;
+      var cur=S.secOpen[key][i]===undefined ? (String(i)==='0') : S.secOpen[key][i];
+      collectWork(key, true);
+      S.secOpen[key][i]=!cur;
+      openWork(key);
+    });
+  });
   bindWorkRows(key);
+  bindNotes();
+  bindRadar();
+  bindRate(key);
+  bindBooks(key);
+}
+
+/* ---- 1つの欄のHTML ---- */
+function fieldHtml(f, v, key){
+  if(f.t==='note'){
+    return '<div class="worknote"><button class="notehead">やり方を見る</button>'+
+           '<div class="notebody" style="display:none;">'+esc(f.text)+'</div></div>';
+  }
+  if(f.t==='rows')  return workRows(f, v[f.k]);
+  if(f.t==='radar') return radarHtml(f, v);
+  if(f.t==='rate')  return rateHtml();
+  if(f.t==='rank')  return rankHtml(f, v);
+  if(f.t==='books') return booksHtml();
+
+  var h='<div class="workq"><label for="wf-'+esc(f.k)+'">'+esc(f.label)+'</label>';
+  if(f.ex) h+='<div class="workex">例）'+esc(f.ex)+'</div>';
+  if(f.t==='n'){
+    h+='<select id="wf-'+esc(f.k)+'" class="worksel1">'+numOpts(v[f.k])+'</select>';
+  } else if(f.t==='sel'){
+    h+='<select id="wf-'+esc(f.k)+'" class="worksel1">'+selOpts(f.opts, v[f.k])+'</select>';
+  } else if(f.t==='tx'){
+    h+='<input type="text" id="wf-'+esc(f.k)+'" class="worktx" value="'+esc(v[f.k]||'')+'">';
+  } else {
+    h+='<textarea id="wf-'+esc(f.k)+'" class="workta" rows="'+(f.rows||3)+'">'+
+       esc(v[f.k]||'')+'</textarea>';
+  }
+  h+='</div>';
+  return h;
+}
+function numOpts(cur){
+  var o='<option value="">えらぶ</option>';
+  for(var i=0;i<=10;i++){
+    o+='<option value="'+i+'"'+(String(cur)===String(i)?' selected':'')+'>'+i+'</option>';
+  }
+  return o;
+}
+function selOpts(list, cur){
+  var o='<option value=""></option>';
+  (list||[]).forEach(function(x){
+    o+='<option value="'+esc(x)+'"'+(String(cur)===String(x)?' selected':'')+'>'+esc(x)+'</option>';
+  });
+  return o;
+}
+function bindNotes(){
+  Array.prototype.forEach.call($('view-work').querySelectorAll('.notehead'),function(b){
+    b.addEventListener('click',function(){
+      var d=b.nextSibling;
+      var on = d.style.display==='none';
+      d.style.display = on ? 'block' : 'none';
+      b.textContent = on ? 'やり方をとじる' : 'やり方を見る';
+    });
+  });
+}
+
+/* ---- ライフサークルの八角形グラフ ---- */
+var RADAR_SHORT=['仕事','お金','健康','家族','人間関係','学び','余暇','環境'];
+function radarHtml(f, v){
+  var h='<div class="radarbox">'+radarSvg(f.ks.map(function(k){ return v[k]; }))+'</div>';
+  h+='<div class="radargrid">';
+  f.labels.forEach(function(lb,i){
+    h+='<div class="radarq"><label for="wf-'+f.ks[i]+'">'+esc(lb)+'</label>'+
+       '<select id="wf-'+f.ks[i]+'" class="worksel1 radarin" data-ri8="'+i+'">'+
+       numOpts(v[f.ks[i]])+'</select></div>';
+  });
+  h+='</div>';
+  return h;
+}
+function radarSvg(vals){
+  var cx=152, cy=130, R=84, n=8, s='';
+  function pt(i, r){
+    var a = -Math.PI/2 + i*2*Math.PI/n;
+    return [cx + r*Math.cos(a), cy + r*Math.sin(a)];
+  }
+  /* 目盛りの八角形 */
+  [2,4,6,8,10].forEach(function(g){
+    var p=[];
+    for(var i=0;i<n;i++){ var q=pt(i, R*g/10); p.push(q[0].toFixed(1)+','+q[1].toFixed(1)); }
+    s+='<polygon points="'+p.join(' ')+'" fill="none" stroke="#e3d9d0" stroke-width="1"/>';
+  });
+  /* 軸 */
+  for(var i=0;i<n;i++){
+    var q=pt(i,R);
+    s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+q[0].toFixed(1)+'" y2="'+q[1].toFixed(1)+
+       '" stroke="#e3d9d0" stroke-width="1"/>';
+  }
+  /* データ */
+  var p2=[], any=false;
+  for(var j=0;j<n;j++){
+    var x=parseFloat(vals[j]);
+    if(isNaN(x)) x=0; else any=true;
+    var q2=pt(j, R*Math.max(0,Math.min(10,x))/10);
+    p2.push(q2[0].toFixed(1)+','+q2[1].toFixed(1));
+  }
+  if(any){
+    s+='<polygon points="'+p2.join(' ')+'" fill="rgba(226,122,150,0.30)" '+
+       'stroke="#e27a96" stroke-width="2"/>';
+    for(var m=0;m<n;m++){
+      var c=p2[m].split(',');
+      s+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="3" fill="#e27a96"/>';
+    }
+  }
+  /* ラベル */
+  for(var t=0;t<n;t++){
+    var q3=pt(t, R+18);
+    var anc = (q3[0] > cx+4) ? 'start' : ((q3[0] < cx-4) ? 'end' : 'middle');
+    s+='<text x="'+q3[0].toFixed(1)+'" y="'+(q3[1]+4).toFixed(1)+'" text-anchor="'+anc+
+       '" font-size="11" fill="#7d6f66">'+RADAR_SHORT[t]+'</text>';
+  }
+  return '<svg viewBox="0 0 304 262" width="100%" '+
+         'style="max-width:340px;display:block;margin:0 auto;">'+s+'</svg>';
+}
+function bindRadar(){
+  var ins=$('view-work').querySelectorAll('.radarin');
+  if(!ins.length) return;
+  Array.prototype.forEach.call(ins,function(el){
+    el.addEventListener('change',function(){
+      var vals=[];
+      Array.prototype.forEach.call(ins,function(x){ vals.push(x.value); });
+      var box=$('view-work').querySelector('.radarbox');
+      if(box) box.innerHTML=radarSvg(vals);
+    });
+  });
+}
+
+/* ---- 価値観リスト100個 ---- */
+function rateHtml(){
+  var n=0;
+  for(var k in S.workRate){ if(S.workRate[k]==='☆') n++; }
+  var h='<div class="ratetop">☆をつけたもの　<b id="rateCnt">'+n+'</b> 個　'+
+        '<button class="mini" id="btnRateStar">☆だけ見る</button>'+
+        '<button class="mini" id="btnRateAll">ぜんぶ見る</button></div>'+
+        '<div class="vlist" id="vlist">';
+  VALUE_LIST.forEach(function(x,i){
+    var cur=S.workRate[i]||'';
+    h+='<div class="vrow" data-vi="'+i+'" data-star="'+(cur==='☆'?'1':'0')+'">'+
+       '<div class="vname">'+esc(x[0])+'<span class="vdesc">'+esc(x[1])+'</span></div>'+
+       '<div class="vrate">'+
+       ['☆','○','×'].map(function(m){
+         return '<button class="vb'+(cur===m?' on':'')+'" data-vi="'+i+'" data-vm="'+m+'">'+m+'</button>';
+       }).join('')+
+       '</div></div>';
+  });
+  h+='</div>';
+  return h;
+}
+function bindRate(key){
+  var box=$('view-work');
+  if(!box.querySelector('.vlist')) return;
+  Array.prototype.forEach.call(box.querySelectorAll('.vb'),function(b){
+    b.addEventListener('click',function(){
+      var i=b.dataset.vi, m=b.dataset.vm;
+      if(S.workRate[i]===m) delete S.workRate[i]; else S.workRate[i]=m;
+      var row=box.querySelector('.vrow[data-vi="'+i+'"]');
+      Array.prototype.forEach.call(row.querySelectorAll('.vb'),function(x){
+        x.classList.toggle('on', S.workRate[i]===x.dataset.vm);
+      });
+      row.dataset.star = (S.workRate[i]==='☆') ? '1' : '0';
+      var n=0; for(var k in S.workRate){ if(S.workRate[k]==='☆') n++; }
+      if($('rateCnt')) $('rateCnt').textContent=n;
+      refreshRankOpts();
+    });
+  });
+  if($('btnRateStar')) $('btnRateStar').addEventListener('click',function(){
+    Array.prototype.forEach.call(box.querySelectorAll('.vrow'),function(r){
+      r.style.display = (r.dataset.star==='1') ? '' : 'none';
+    });
+  });
+  if($('btnRateAll')) $('btnRateAll').addEventListener('click',function(){
+    Array.prototype.forEach.call(box.querySelectorAll('.vrow'),function(r){ r.style.display=''; });
+  });
+}
+/* ☆をつけたものを順位の選択肢に流す */
+function starNames(){
+  var out=[];
+  for(var k in S.workRate){ if(S.workRate[k]==='☆') out.push(VALUE_LIST[k][0]); }
+  if(!out.length) out=VALUE_LIST.map(function(x){ return x[0]; });
+  return out;
+}
+function refreshRankOpts(){
+  var list=starNames();
+  Array.prototype.forEach.call($('view-work').querySelectorAll('.rankval'),function(sel){
+    var cur=sel.value;
+    sel.innerHTML=selOpts(list, cur);
+    if(cur && list.indexOf(cur)<0){
+      sel.innerHTML='<option value="'+esc(cur)+'" selected>'+esc(cur)+'</option>'+sel.innerHTML;
+    }
+  });
+}
+function rankHtml(f, v){
+  var saved=(v[f.k]&&typeof v[f.k]==='object')?v[f.k]:{};
+  var list=starNames();
+  var h='<div class="muted" style="margin-bottom:8px;">'+
+        '☆をつけたものが、下のえらぶ欄に出てきます</div>';
+  for(var i=1;i<=(f.n||10);i++){
+    var r=saved[i]||{};
+    h+='<div class="rankrow"><div class="rankno">'+i+'位</div>'+
+       '<select class="rankval" data-rank="'+i+'">'+selOpts(list, r.val)+'</select>'+
+       '<input type="text" class="rankwhy" data-rank="'+i+'" placeholder="大事な理由" '+
+       'value="'+esc(r.why||'')+'"></div>';
+  }
+  return h;
+}
+
+/* ---- 読書記録 ---- */
+var BOOK_ST=['未購入','購入済','読んでいる','読み終わった'];
+function booksHtml(){
+  var h='<div class="bookwrap">';
+  BOOKS_INIT.forEach(function(b,i){
+    h+=bookCard(i, b[0], b[1], b[2], b[3], b[4], S.workBooks[i]||{}, false);
+  });
+  S.workFree.forEach(function(fb,j){
+    h+=bookCard('f'+j, '自由', fb.title||'', fb.url||'', '', '', fb, true);
+  });
+  h+='</div><button class="mini" id="btnBookAdd">自分で読んだ本を足す</button>';
+  return h;
+}
+function bookCard(id, kind, title, url, asin, why, val, isFree){
+  var open = S.bookOpen && S.bookOpen[id];
+  var st = val.st || (kind==='自由' ? '' : '未購入');
+  var h='<div class="bookcard">';
+  h+='<div class="bookhead">';
+  if(asin){
+    h+='<img class="bookcover" src="https://m.media-amazon.com/images/P/'+asin+'.jpg" '+
+       'alt="" onerror="this.style.display=\'none\'">';
+  } else {
+    h+='<div class="booknocover">📖</div>';
+  }
+  h+='<div class="bookinfo">';
+  h+='<span class="booktag'+(kind==='課題'?' must':'')+'">'+esc(kind)+'図書</span>';
+  if(isFree){
+    h+='<input type="text" class="booktitle" data-bk="'+id+'" data-bf="title" '+
+       'value="'+esc(title)+'" placeholder="本のタイトル">';
+    h+='<input type="text" class="bookurl" data-bk="'+id+'" data-bf="url" '+
+       'value="'+esc(url)+'" placeholder="リンク（なくてOK）">';
+  } else {
+    h+='<div class="bookname">'+esc(title)+'</div>';
+    h+='<div class="bookwhy">'+esc(why)+'</div>';
+    h+='<a class="booklink" href="'+esc(url)+'" target="_blank" rel="noopener">'+
+       'Amazonで見る</a>';
+  }
+  h+='<div class="bookstrow"><span>いまの状況</span>'+
+     '<select class="bookst" data-bk="'+id+'" data-bf="st">'+selOpts(BOOK_ST, st)+'</select></div>';
+  h+='<button class="mini bookmore" data-bko="'+id+'">'+(open?'とじる':'書く')+'</button>';
+  h+='</div></div>';
+  h+='<div class="bookbody"'+(open?'':' style="display:none;"')+'>';
+  [['why2','この本を読む目的（何を得たいか）',2],
+   ['got','読んで「役に立った」と思うこと（上位3つ）',3],
+   ['reason','役に立ったと思った理由',3],
+   ['learn','気づきや学び、実感したこと',3],
+   ['step','いつまでに何をするか。何を変えるか',2]].forEach(function(c){
+    h+='<div class="workq"><label>'+c[1]+'</label>'+
+       '<textarea class="bookta" data-bk="'+id+'" data-bf="'+c[0]+'" rows="'+c[2]+'">'+
+       esc(val[c[0]]||'')+'</textarea></div>';
+  });
+  h+='</div></div>';
+  return h;
+}
+function bindBooks(key){
+  var box=$('view-work');
+  if(!box.querySelector('.bookwrap')) return;
+  S.bookOpen=S.bookOpen||{};
+  Array.prototype.forEach.call(box.querySelectorAll('[data-bko]'),function(b){
+    b.addEventListener('click',function(){
+      var id=b.dataset.bko;
+      collectWork(key, true);
+      S.bookOpen[id]=!S.bookOpen[id];
+      openWork(key);
+    });
+  });
+  if($('btnBookAdd')) $('btnBookAdd').addEventListener('click',function(){
+    collectWork(key, true);
+    S.workFree.push({});
+    openWork(key);
+  });
 }
 
 /* ---- 行を足していく表 ---- */
@@ -1137,13 +1803,28 @@ function workRows(f, saved){
   var list = (saved && saved.length) ? saved : (f.init ? f.init.slice() : [{}]);
   S.workRows = S.workRows || {};
   S.workRows[f.k] = list;
-  var h='<div class="workrows" id="wr-'+esc(f.k)+'">';
+  var h='';
+  if(f.exrow){
+    h+='<div class="workrow ex"><div class="workrowno">例</div>';
+    f.cols.forEach(function(c){
+      h+='<div class="workcell"><label>'+esc(c.label)+'</label>'+
+         '<div class="exval">'+esc(f.exrow[c.k]||'')+'</div></div>';
+    });
+    h+='</div>';
+  }
+  h+='<div class="workrows" id="wr-'+esc(f.k)+'">';
   list.forEach(function(row,i){
     h+='<div class="workrow"><div class="workrowno">'+(i+1)+'</div>';
     f.cols.forEach(function(c){
-      h+='<div class="workcell"><label>'+esc(c.label)+'</label>'+
-         '<input type="text" data-rk="'+esc(f.k)+'" data-ri="'+i+'" data-rc="'+esc(c.k)+'" '+
-         'value="'+esc(row[c.k]||'')+'"></div>';
+      h+='<div class="workcell"><label>'+esc(c.label)+'</label>';
+      if(c.opts){
+        h+='<select data-rk="'+esc(f.k)+'" data-ri="'+i+'" data-rc="'+esc(c.k)+'" '+
+           'class="worksel1">'+selOpts(c.opts, row[c.k])+'</select>';
+      } else {
+        h+='<input type="text" data-rk="'+esc(f.k)+'" data-ri="'+i+'" data-rc="'+esc(c.k)+'" '+
+           'value="'+esc(row[c.k]||'')+'">';
+      }
+      h+='</div>';
     });
     h+='</div>';
   });
@@ -1155,7 +1836,7 @@ function bindWorkRows(key){
   Array.prototype.forEach.call(box.querySelectorAll('[data-addrow]'),function(b){
     b.addEventListener('click',function(){
       var k=b.dataset.addrow;
-      collectWork(key);
+      collectWork(key, true);
       S.workRows[k].push({});
       S.work[key]=S.work[key]||{};
       S.work[key][k]=S.workRows[k];
@@ -1164,12 +1845,16 @@ function bindWorkRows(key){
   });
 }
 
-/* ---- 画面に書かれたものを集める ---- */
-function collectWork(key){
+/* ---- 画面に書かれたものを集める ----
+   keep=true のときは、画面を作り直す前の下書きを S.work に残すだけ */
+function collectWork(key, keep){
   var w=workDef(key); if(!w) return {};
   var out={};
+  if(S.work[key]) for(var old in S.work[key]) out[old]=S.work[key][old];
+
   w.fields.forEach(function(f){
-    if(f.t==='h') return;
+    if(f.t==='h'||f.t==='note') return;
+
     if(f.t==='rows'){
       var rows=[];
       (S.workRows&&S.workRows[f.k]||[]).forEach(function(_,i){
@@ -1180,13 +1865,51 @@ function collectWork(key){
         });
         rows.push(row);
       });
-      S.workRows[f.k]=rows;
-      out[f.k]=rows;
+      if(rows.length){ S.workRows[f.k]=rows; out[f.k]=rows; }
       return;
     }
-    var el=$('wf-'+f.k);
-    if(el) out[f.k]=el.value;
+
+    if(f.t==='radar'){
+      f.ks.forEach(function(k){ var el=$('wf-'+k); if(el) out[k]=el.value; });
+      return;
+    }
+
+    if(f.t==='rate'){ out[f.k]=S.workRate||{}; return; }
+
+    if(f.t==='rank'){
+      var rk={};
+      Array.prototype.forEach.call($('view-work').querySelectorAll('.rankval'),function(sel){
+        var i=sel.dataset.rank;
+        var why=$('view-work').querySelector('.rankwhy[data-rank="'+i+'"]');
+        rk[i]={val:sel.value, why:(why?why.value:'')};
+      });
+      if(Object.keys(rk).length) out[f.k]=rk;
+      return;
+    }
+
+    if(f.t==='books'){
+      var box=$('view-work');
+      Array.prototype.forEach.call(box.querySelectorAll('[data-bk]'),function(el){
+        var id=el.dataset.bk, fl=el.dataset.bf;
+        if(String(id).charAt(0)==='f'){
+          var j=parseInt(String(id).substring(1),10);
+          S.workFree[j]=S.workFree[j]||{};
+          S.workFree[j][fl]=el.value;
+        } else {
+          S.workBooks[id]=S.workBooks[id]||{};
+          S.workBooks[id][fl]=el.value;
+        }
+      });
+      out[f.k]=S.workBooks;
+      out.free=S.workFree;
+      return;
+    }
+
+    var el2=$('wf-'+f.k);
+    if(el2) out[f.k]=el2.value;
   });
+
+  S.work[key]=out;
   return out;
 }
 
