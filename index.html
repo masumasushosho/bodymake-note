@@ -331,6 +331,9 @@
   .wprow span{color:var(--accent);font-size:12px;flex:0 0 auto;}
   .wprow.off{color:#b9c4d2;}
   .wprow.off span{color:#c9d2dd;}
+  .watchfoot{display:flex;align-items:center;gap:9px;margin-top:9px;}
+  .watchfoot span{font-size:11px;color:#8399b5;}
+  .watchfoot .mini{white-space:nowrap;}
   /* --- ワーク：セクションの開閉 --- */
   .secwrap{margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
   .sechead{display:flex;align-items:center;gap:8px;width:100%;text-align:left;
@@ -544,7 +547,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261203d';
+var APP_VER = '20261203e';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null };
 
 /* ================= サーバー通信 ================= */
@@ -2657,10 +2660,27 @@ function watchHtml(list){
        '<span class="wp">'+esc(x.photo||'—')+'</span>'+
        '</div>';
   });
-  h+='</div><div id="watchWork"></div></div>';
+  h+='</div>'+
+     '<div class="watchfoot">'+
+       '<button class="mini" id="btnWatchFresh">いまの数字にする</button>'+
+       '<span>体重と写真は、けさ5時の数字です</span>'+
+     '</div>'+
+     '<div id="watchWork"></div></div>';
   return h;
 }
 function bindWatch(){
+  var bf=$('btnWatchFresh');
+  if(bf) bf.addEventListener('click',function(){
+    bf.disabled=true; bf.textContent='集めています…';
+    api('coachRefresh',{}).then(function(d){
+      if(S.coach) S.coach.watch=(d&&d.list)||[];
+      renderCoachHome();
+      toast('いまの数字にしました');
+    }).catch(function(e){
+      bf.disabled=false; bf.textContent='いまの数字にする';
+      toast('取れませんでした：'+String(e.message||e));
+    });
+  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-wline]'),function(b){
     b.addEventListener('click',function(){
       var box=$('watchWork');
