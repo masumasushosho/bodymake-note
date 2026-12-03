@@ -308,20 +308,21 @@
           border-radius:8px;box-sizing:border-box;}
   /* --- みんなの様子（コーチ用） --- */
   .wtable{border:1px solid var(--line);border-radius:10px;overflow:hidden;}
-  .wrow{display:flex;align-items:center;gap:6px;padding:9px 10px;
+  .wrow{display:flex;align-items:center;gap:5px;padding:8px 9px;
         border-bottom:1px solid #f0f5fa;font-size:13px;cursor:pointer;}
   .wrow:last-child{border-bottom:none;}
   .wrow.whead{background:#fafcff;font-size:11px;color:#8399b5;cursor:default;}
   .wrow.late{background:#fff6f3;}
   .wrow.never{background:#fdeaf1;}
-  .wn{flex:1;min-width:0;font-weight:600;color:var(--ink);}
+  .wn{flex:1;min-width:0;font-weight:600;color:var(--ink);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .whw{display:block;font-size:10px;font-weight:400;font-style:normal;color:#8399b5;}
   .whw.none{color:#c7b2b8;}
-  .wb{flex:0 0 42px;text-align:center;}
-  .ww{flex:0 0 46px;text-align:right;}
-  .wd{flex:0 0 42px;text-align:right;color:#4a9d6b;}
+  .wb{flex:0 0 38px;text-align:center;}
+  .ww{flex:0 0 42px;text-align:right;}
+  .wd{flex:0 0 38px;text-align:right;color:#4a9d6b;}
   .wd.up{color:var(--accent);}
-  .wp{flex:0 0 40px;text-align:right;color:#8399b5;font-size:11px;}
+  .wp{flex:0 0 32px;text-align:right;color:#8399b5;font-size:11px;}
   .workprog{margin-top:12px;padding:11px;border:1px solid var(--line);
             border-radius:10px;background:#fafcff;font-size:13px;}
   .wprow{display:flex;justify-content:space-between;gap:8px;padding:5px 0;
@@ -2615,9 +2616,13 @@ function watchHtml(list){
     var blank = (x.blank<0) ? 'まだ' : (x.blank===0 ? '今日' : x.blank+'日');
     var diff = (x.diff===''||x.diff==null) ? '' :
                ((Number(x.diff)>0?'+':'')+x.diff);
-    h+='<div class="wrow'+cls+'" data-wline="'+esc(x.lineId)+'">'+
-       '<span class="wn">'+esc(x.name)+
-         (x.hw?'<i class="whw">'+x.hw+'種目</i>':'<i class="whw none">宿題なし</i>')+'</span>'+
+    var nm=String(x.name||''), at='';
+    var p=nm.indexOf('＠'); if(p<0) p=nm.indexOf('@');
+    if(p>0){ at=nm.substring(p)+'　'; nm=nm.substring(0,p); }
+    var sub=at+(x.hw? x.hw+'種目' : '宿題なし');
+    h+='<div class="wrow'+cls+'" data-wline="'+esc(x.lineId)+'" data-wname="'+esc(x.name)+'">'+
+       '<span class="wn">'+esc(nm)+
+         '<i class="whw'+(x.hw?'':' none')+'">'+esc(sub)+'</i></span>'+
        '<span class="wb">'+esc(blank)+'</span>'+
        '<span class="ww">'+esc(x.weight===''?'—':x.weight)+'</span>'+
        '<span class="wd'+(Number(x.diff)>0?' up':'')+'">'+esc(diff===''?'—':diff)+'</span>'+
@@ -2635,7 +2640,7 @@ function bindWatch(){
       box.innerHTML='<div class="muted" style="margin-top:10px;">読み込んでいます…</div>';
       api('coachWork',{data:{lineId:b.dataset.wline}}).then(function(d){
         var w=(d&&d.work)||{};
-        var nm=b.querySelector('.wn') ? b.querySelector('.wn').textContent : '';
+        var nm=b.dataset.wname||'';
         var h='<div class="workprog"><b>'+esc(nm)+' のワーク</b>';
         var any=false;
         WORKS.forEach(function(x){
