@@ -334,6 +334,27 @@
   .watchfoot{display:flex;align-items:center;gap:9px;margin-top:9px;}
   .watchfoot span{font-size:11px;color:#8399b5;}
   .watchfoot .mini{white-space:nowrap;}
+  /* --- コーチが見る姿勢写真 --- */
+  .cphwrap{display:flex;flex-wrap:wrap;gap:10px;}
+  .cphgrp{background:#fff;border:1px solid #ecf1f7;border-radius:12px;padding:8px 9px;}
+  .cphname{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:6px;
+           display:flex;align-items:center;gap:6px;}
+  .cphpair{display:flex;gap:6px;}
+  .cph{position:relative;width:104px;height:138px;border-radius:8px;overflow:hidden;
+       background:#f3f7fb;cursor:pointer;}
+  .cph img{width:100%;height:100%;object-fit:cover;display:block;}
+  .cph.none{display:flex;align-items:center;justify-content:center;
+            border:1px dashed #d8e2ed;cursor:default;}
+  .cph.none em{font-style:normal;font-size:11px;color:#9fb0c4;}
+  .cphdir{position:absolute;left:4px;top:4px;background:rgba(255,255,255,.88);
+          border-radius:6px;padding:1px 5px;font-size:10px;color:#52657d;}
+  .phov{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(16,24,34,.88);
+        z-index:90;display:flex;flex-direction:column;}
+  .phbar{display:flex;align-items:center;justify-content:space-between;gap:10px;
+         padding:10px 12px;color:#fff;font-size:12px;}
+  .phbody{flex:1;display:flex;align-items:center;justify-content:center;
+          padding:0 12px 16px;min-height:0;}
+  .phbody img{max-width:100%;max-height:100%;border-radius:10px;}
   /* --- ワーク：セクションの開閉 --- */
   .secwrap{margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
   .sechead{display:flex;align-items:center;gap:8px;width:100%;text-align:left;
@@ -547,7 +568,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261203g';
+var APP_VER = '20261203h';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null };
 
 /* ================= サーバー通信 ================= */
@@ -2826,7 +2847,8 @@ function renderAssign(){
         '<span class="hw-given">いま '+selCount()+' 種目'+
         (S.menus.length>1?'／'+S.menus.length+'メニュー':'')+'</span></div>'+
         '<div class="pick"><button class="mini" id="btnBack">← 一覧へもどる</button>'+
-        '<button class="mini fill" id="btnCheat">カンペを見る</button></div></div>';
+        '<button class="mini fill" id="btnCheat">カンペを見る</button>'+
+        '<button class="mini" id="btnPhotos">姿勢写真を見る</button></div></div>';
 
   h+='<div class="card"><h2>セットから出す</h2><div class="pick">'+
      '<select id="setSel"><option value="">選んでください</option>';
@@ -2866,6 +2888,7 @@ function renderAssign(){
   renderSel();
   $('btnBack').addEventListener('click', renderCoachHome);
   $('btnCheat').addEventListener('click', renderCheat);
+  $('btnPhotos').addEventListener('click',function(){ renderStuPhotos(0); });
   $('btnSetAdd').addEventListener('click',function(){
     pullSet($('setSel').value, 'add', 'btnSetAdd', '新しいメニューとして足す');
   });
@@ -2921,6 +2944,94 @@ function selCount(){ return selAll().length; }
 
 /* カンペ。1行＝1種目の横長。指導中はこれを別の画面に出しておく。
  * 写真・やり方・回数・コツ・コーチ用メモが1行に並ぶ */
+/* 受講生が送った姿勢写真を見る。
+ * 写真はドライブに非公開のまま置いてあるので、画像そのものをサーバー越しに受け取る。
+ * 一覧は小さい絵、押すと元の大きさで読み直す */
+function renderStuPhotos(round){
+  var d=S.target, c=S.coach;
+  var me=(c.students.filter(function(s){return s.lineId===d.lineId;})[0]||{});
+  document.body.classList.add('wide');
+  $('view-coach').innerHTML='<div class="card"><div class="empty">写真を集めています…</div></div>';
+  api('coachPhotos',{data:{lineId:d.lineId, round:round||0}}).then(function(p){
+    S.photoView=p;
+    var h='<div class="card"><div class="hw-head">'+
+          '<span class="hw-set">'+esc(me.name||p.name||'')+' さん　姿勢写真</span>'+
+          '<span class="hw-given">'+p.count+' / '+p.total+' 枚</span></div>'+
+          '<div class="pick"><button class="mini" id="btnPhBack">← 出す内容にもどる</button>';
+    if(p.rounds && p.rounds.length){
+      h+='<select id="phRound">';
+      p.rounds.forEach(function(x){
+        h+='<option value="'+x.round+'"'+(x.round===p.round?' selected':'')+'>'+
+           esc(x.label)+'（'+x.count+'枚）</option>';
+      });
+      h+='</select>';
+    }
+    if(p.folder){
+      h+='<a class="mini" href="'+esc(p.folder)+'" target="_blank" rel="noopener">ドライブで開く</a>';
+    }
+    h+='</div></div>';
+    if(!p.rounds || !p.rounds.length){
+      h+='<div class="card"><div class="empty">まだ1枚も送られていません</div></div>';
+      $('view-coach').innerHTML=h;
+      $('btnPhBack').addEventListener('click', renderAssign);
+      return;
+    }
+    h+='<div class="cphwrap">';
+    var groups=[], byName={};
+    (p.slots||[]).forEach(function(x){
+      var k=x.group||x.pose;
+      if(!byName[k]){ byName[k]={name:k, items:[]}; groups.push(byName[k]); }
+      byName[k].items.push(x);
+    });
+    groups.forEach(function(g,gi){
+      h+='<div class="cphgrp"><div class="cphname"><span class="pno">'+(gi+1)+'</span>'+
+         esc(g.name)+'</div><div class="cphpair">';
+      g.items.forEach(function(x){
+        if(x.img){
+          h+='<div class="cph" data-phno="'+x.no+'">'+
+             '<img src="'+x.img+'" loading="lazy" decoding="async" alt="">'+
+             '<span class="cphdir">'+esc(x.dir)+'</span></div>';
+        } else {
+          h+='<div class="cph none"><span class="cphdir">'+esc(x.dir)+'</span><em>まだ</em></div>';
+        }
+      });
+      h+='</div></div>';
+    });
+    h+='</div>';
+    $('view-coach').innerHTML=h;
+    $('btnPhBack').addEventListener('click', renderAssign);
+    var sel=$('phRound');
+    if(sel) sel.addEventListener('change',function(){ renderStuPhotos(Number(this.value)); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-phno]'),function(b){
+      b.addEventListener('click',function(){ openPhotoBig(Number(b.dataset.phno)); });
+    });
+    window.scrollTo(0,0);
+  }).catch(function(e){
+    $('view-coach').innerHTML='<div class="card"><div class="empty">見られませんでした：'+
+      esc(String(e.message||e))+'</div>'+
+      '<button class="mini" id="btnPhBack2" style="margin-top:8px;">← 出す内容にもどる</button></div>';
+    var b2=$('btnPhBack2'); if(b2) b2.addEventListener('click', renderAssign);
+  });
+}
+function openPhotoBig(no){
+  var p=S.photoView||{};
+  var x=(p.slots||[]).filter(function(y){ return y.no===no; })[0]||{};
+  var ov=document.createElement('div');
+  ov.className='phov';
+  ov.innerHTML='<div class="phbar"><span>'+esc((x.group||'')+'　'+(x.dir||'')+
+      (x.date?'　'+x.date:''))+'</span>'+
+    '<button class="mini" id="btnPhClose">閉じる</button></div>'+
+    '<div class="phbody"><img src="'+(x.img||'')+'" alt=""></div>';
+  document.body.appendChild(ov);
+  var close=function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); };
+  ov.querySelector('#btnPhClose').addEventListener('click', close);
+  ov.addEventListener('click',function(ev){ if(ev.target===ov) close(); });
+  api('coachPhotoOne',{data:{lineId:p.lineId, round:p.round, no:no}}).then(function(r){
+    var img=ov.querySelector('.phbody img');
+    if(img && r && r.img) img.src=r.img;
+  }).catch(function(){});
+}
+
 function renderCheat(){
   var d=S.target, c=S.coach;
   var me=(c.students.filter(function(s){return s.lineId===d.lineId;})[0]||{});
