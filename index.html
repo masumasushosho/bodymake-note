@@ -547,7 +547,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261203f';
+var APP_VER = '20261203g';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null };
 
 /* ================= サーバー通信 ================= */
@@ -585,7 +585,7 @@ function api(action, payload, retried){
   }).then(function(res){
     if(res && res.ms) S.lastMs = res.ms;          /* どこで待ったかの内訳 */
     /* 画面が古いまま残っていたら、自分で取り直す（Pagesは10分キャッシュする） */
-    if(res && res.ver && res.ver !== APP_VER) return newerExists(res.ver);
+    if(res && res.ver && res.ver > APP_VER) return newerExists(res.ver);
     if(!res.ok){
       var msg = String((res && res.error) || 'server error');
       /* 合い言葉が切れていたら、取り直して1回だけ送り直す */
@@ -2770,6 +2770,54 @@ function openStudentOld(lineId){
   }).catch(function(){ toast('開けませんでした'); renderCoachHome(); });
 }
 
+/* セットの中身だけを読んで、いま画面で編集しているものへ流し込む。
+ * ここでは宿題を書き替えない。決まるのは「この内容で出す」を押したとき。
+ * サーバーから読み直すと、消した種目がもどってしまうのでこの形にした */
+function pullSet(n, mode, btnId, label){
+  if(!n){ toast('セットを選んでください'); return; }
+  var b=$(btnId); if(b){ b.disabled=true; b.textContent='読んでいます…'; }
+  api('coachSetItems',{data:{setName:n}}).then(function(r){
+    if(!r || !r.ids || !r.ids.length){
+      if(b){ b.disabled=false; b.textContent=label; }
+      toast('「'+n+'」に種目が入っていません');
+      return;
+    }
+    mergeSet(r, mode);
+    if(mode==='new') toast('「'+n+'」1つにしました。最後に「この内容で出す」を押してください');
+    else toast('メニュー'+(S.cur+1)+'に「'+n+'」を入れました。最後に「この内容で出す」を押してください');
+  }).catch(function(e){
+    if(b){ b.disabled=false; b.textContent=label; }
+    toast('読めませんでした：'+String(e.message||e));
+  });
+}
+function mergeSet(r, mode){
+  var ids=(r.ids||[]).slice();
+  (r.items||[]).forEach(function(x){ S.selInfo[x.id]=x; });
+  /* セットマスターに書いてある回数は、まだ打ち直していないものだけ入れる */
+  S.reps = S.reps || {};
+  var rp = r.reps || {};
+  Object.keys(rp).forEach(function(id){
+    var cur=S.reps[id];
+    if(!cur || (!cur.reps && !cur.sets)){
+      S.reps[id]={ reps:rp[id].reps||'', sets:rp[id].sets||'' };
+    }
+  });
+  var nm = r.name || '';
+  if(mode==='new'){
+    S.menus=[{ name:nm, ids:ids }];
+    S.cur=0;
+  } else {
+    /* からっぽのメニューが残っていたら、そこへ入れる（空が増えないように） */
+    var at=-1;
+    for(var i=0;i<S.menus.length;i++){
+      if(!S.menus[i].ids || !S.menus[i].ids.length){ at=i; break; }
+    }
+    if(at>=0){ S.menus[at]={ name:nm, ids:ids }; S.cur=at; }
+    else { S.menus.push({ name:nm, ids:ids }); S.cur=S.menus.length-1; }
+  }
+  renderAssign();
+}
+
 function renderAssign(){
   document.body.classList.add('wide');   /* メニューを横に並べるので広く使う */
   var d=S.target, c=S.coach;
@@ -2788,9 +2836,10 @@ function renderAssign(){
   h+='</select></div><div class="pick">'+
      '<button class="mini fill" id="btnSetAdd">新しいメニューとして足す</button>'+
      '<button class="mini" id="btnSetNew">ぜんぶ入れかえる</button></div>'+
-     '<div class="ex-body">「新しいメニューとして足す」は、いまのメニューを残したまま、'+
+     '<div class="ex-body">「新しいメニューとして足す」は、いま編集している中身をそのまま残して、'+
      'もう1つメニューを増やします（A・B・C・D のように回してもらう使い方）<br>'+
-     '「入れかえる」は、いまの中身をぜんぶ消して、そのセット1つだけにします</div></div>';
+     '「入れかえる」は、画面の中身をぜんぶ消して、そのセット1つだけにします<br>'+
+     'どちらもこの場では出しません。下の「この内容で出す」を押したときに決まります</div></div>';
 
   h+='<div class="card"><h2>1種目ずつ足す</h2><div class="pick">'+
      '<select id="fPhase"><option value="">フェーズすべて</option>';
@@ -2818,20 +2867,14 @@ function renderAssign(){
   $('btnBack').addEventListener('click', renderCoachHome);
   $('btnCheat').addEventListener('click', renderCheat);
   $('btnSetAdd').addEventListener('click',function(){
-    var n=$('setSel').value;
-    if(!n){ toast('セットを選んでください'); return; }
-    api('coachAssign',{data:{lineId:d.lineId, setName:n, mode:'add'}})
-      .then(function(r){ toast('足しました。いま '+r.count+' 種目'); openStudent(d.lineId); })
-      .catch(function(){ toast('足せませんでした'); });
+    pullSet($('setSel').value, 'add', 'btnSetAdd', '新しいメニューとして足す');
   });
   $('btnSetNew').addEventListener('click',function(){
     var n=$('setSel').value;
     if(!n){ toast('セットを選んでください'); return; }
-    if(selCount() && !confirm('いま出している '+selCount()+' 種目（'+S.menus.length+'メニュー）を消して、'+
+    if(selCount() && !confirm('いま画面にある '+selCount()+' 種目（'+S.menus.length+'メニュー）を消して、'+
        '「'+n+'」1つだけにします。よろしいですか？')) return;
-    api('coachAssign',{data:{lineId:d.lineId, setName:n}})
-      .then(function(r){ toast(r.count+'種目に入れかえました'); openStudent(d.lineId); })
-      .catch(function(){ toast('入れかえられませんでした'); });
+    pullSet(n, 'new', 'btnSetNew', 'ぜんぶ入れかえる');
   });
   $('btnMenuAdd').addEventListener('click',function(){
     S.menus.push({ name:'', ids:[] });
