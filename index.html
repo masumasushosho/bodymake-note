@@ -543,6 +543,8 @@ var CONFIG = {
 };
 
 /* ================= 共通状態 ================= */
+/* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
+var APP_VER = '20261203d';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null };
 
 /* ================= サーバー通信 ================= */
@@ -579,6 +581,8 @@ function api(action, payload, retried){
     throw new Error('つながりませんでした');
   }).then(function(res){
     if(res && res.ms) S.lastMs = res.ms;          /* どこで待ったかの内訳 */
+    /* 画面が古いまま残っていたら、自分で取り直す（Pagesは10分キャッシュする） */
+    if(res && res.ver && res.ver !== APP_VER) return newerExists(res.ver);
     if(!res.ok){
       var msg = String((res && res.error) || 'server error');
       /* 合い言葉が切れていたら、取り直して1回だけ送り直す */
@@ -606,6 +610,16 @@ function api(action, payload, retried){
     }
     return res.data;
   });
+}
+
+/* サーバーのほうが新しい版を知っていたら、?v= を足して読み直す。
+   読み直したあとはURLに v= が残るので、二度は走らない＝ぐるぐる回らない */
+function newerExists(sv){
+  if(String(location.search).indexOf('v=') >= 0){
+    throw new Error('画面が古いままです。いちど閉じて、開き直してください');
+  }
+  location.replace(location.pathname + '?v=' + encodeURIComponent(sv));
+  return new Promise(function(){});        /* 読み直すので、ここから先は進めない */
 }
 
 /* ================= 画面ユーティリティ ================= */
