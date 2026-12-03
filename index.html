@@ -547,7 +547,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261203e';
+var APP_VER = '20261203f';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null };
 
 /* ================= サーバー通信 ================= */
@@ -618,7 +618,9 @@ function api(action, payload, retried){
 /* サーバーのほうが新しい版を知っていたら、?v= を足して読み直す。
    読み直したあとはURLに v= が残るので、二度は走らない＝ぐるぐる回らない */
 function newerExists(sv){
-  if(String(location.search).indexOf('v=') >= 0){
+  /* すでにこの版で取り直したあとなら、もう読み直さない（ぐるぐる防止） */
+  var cur = (String(location.search).match(/[?&]v=([^&]*)/) || [])[1];
+  if(cur === encodeURIComponent(sv) || cur === sv){
     throw new Error('画面が古いままです。いちど閉じて、開き直してください');
   }
   location.replace(location.pathname + '?v=' + encodeURIComponent(sv));
