@@ -306,6 +306,30 @@
   .workcell label{display:block;font-size:11px;color:#888;margin-bottom:2px;}
   .workcell input{width:100%;font-size:15px;padding:7px;border:1px solid var(--line);
           border-radius:8px;box-sizing:border-box;}
+  /* --- みんなの様子（コーチ用） --- */
+  .wtable{border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+  .wrow{display:flex;align-items:center;gap:6px;padding:9px 10px;
+        border-bottom:1px solid #f0f5fa;font-size:13px;cursor:pointer;}
+  .wrow:last-child{border-bottom:none;}
+  .wrow.whead{background:#fafcff;font-size:11px;color:#8399b5;cursor:default;}
+  .wrow.late{background:#fff6f3;}
+  .wrow.never{background:#fdeaf1;}
+  .wn{flex:1;min-width:0;font-weight:600;color:var(--ink);}
+  .whw{display:block;font-size:10px;font-weight:400;font-style:normal;color:#8399b5;}
+  .whw.none{color:#c7b2b8;}
+  .wb{flex:0 0 42px;text-align:center;}
+  .ww{flex:0 0 46px;text-align:right;}
+  .wd{flex:0 0 42px;text-align:right;color:#4a9d6b;}
+  .wd.up{color:var(--accent);}
+  .wp{flex:0 0 40px;text-align:right;color:#8399b5;font-size:11px;}
+  .workprog{margin-top:12px;padding:11px;border:1px solid var(--line);
+            border-radius:10px;background:#fafcff;font-size:13px;}
+  .wprow{display:flex;justify-content:space-between;gap:8px;padding:5px 0;
+         border-bottom:1px solid #eef4fa;}
+  .wprow:last-child{border-bottom:none;}
+  .wprow span{color:var(--accent);font-size:12px;flex:0 0 auto;}
+  .wprow.off{color:#b9c4d2;}
+  .wprow.off span{color:#c9d2dd;}
   /* --- ワーク：セクションの開閉 --- */
   .secwrap{margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
   .sechead{display:flex;align-items:center;gap:8px;width:100%;text-align:left;
@@ -2543,7 +2567,8 @@ function renderCoachHome(){
   S.target=null;
   rememberView('coach', '');
   var d=S.coach;
-  var h='<div class="card"><h2>だれに出しますか</h2>';
+  var h=watchHtml(d.watch);
+  h+='<div class="card"><h2>だれに出しますか</h2>';
   if(!d.students.length) h+='<div class="empty">まだ受講生がいません</div>';
   d.students.forEach(function(s){
     h+='<div class="stu" data-line="'+esc(s.lineId)+'"><span class="nm">'+esc(s.name)+'</span>'+
@@ -2569,7 +2594,69 @@ function renderCoachHome(){
   });
   $('btnNewEx').addEventListener('click', renderNewEx);
   $('btnInvite').addEventListener('click', inviteStudent);
+  bindWatch();
   window.scrollTo(0,0);
+}
+
+/* ---- みんなの様子（まっすーだけ見える一覧） ---- */
+function watchHtml(list){
+  if(!list || !list.length) return '';
+  var h='<div class="card"><h2>みんなの様子</h2>'+
+        '<div class="ex-body" style="margin-bottom:8px;">'+
+        '空いている人が上に出ます。名前を押すと、その人のワークの進みが見られます</div>'+
+        '<div class="wtable">'+
+        '<div class="wrow whead"><span class="wn">名前</span>'+
+        '<span class="wb">空き</span><span class="ww">体重</span>'+
+        '<span class="wd">前週差</span><span class="wp">写真</span></div>';
+  list.forEach(function(x){
+    var cls='';
+    if(x.blank<0) cls=' never';
+    else if(x.blank>=3) cls=' late';
+    var blank = (x.blank<0) ? 'まだ' : (x.blank===0 ? '今日' : x.blank+'日');
+    var diff = (x.diff===''||x.diff==null) ? '' :
+               ((Number(x.diff)>0?'+':'')+x.diff);
+    h+='<div class="wrow'+cls+'" data-wline="'+esc(x.lineId)+'">'+
+       '<span class="wn">'+esc(x.name)+
+         (x.hw?'<i class="whw">'+x.hw+'種目</i>':'<i class="whw none">宿題なし</i>')+'</span>'+
+       '<span class="wb">'+esc(blank)+'</span>'+
+       '<span class="ww">'+esc(x.weight===''?'—':x.weight)+'</span>'+
+       '<span class="wd'+(Number(x.diff)>0?' up':'')+'">'+esc(diff===''?'—':diff)+'</span>'+
+       '<span class="wp">'+esc(x.photo||'—')+'</span>'+
+       '</div>';
+  });
+  h+='</div><div id="watchWork"></div></div>';
+  return h;
+}
+function bindWatch(){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-wline]'),function(b){
+    b.addEventListener('click',function(){
+      var box=$('watchWork');
+      if(!box) return;
+      box.innerHTML='<div class="muted" style="margin-top:10px;">読み込んでいます…</div>';
+      api('coachWork',{data:{lineId:b.dataset.wline}}).then(function(d){
+        var w=(d&&d.work)||{};
+        var nm=b.querySelector('.wn') ? b.querySelector('.wn').textContent : '';
+        var h='<div class="workprog"><b>'+esc(nm)+' のワーク</b>';
+        var any=false;
+        WORKS.forEach(function(x){
+          var v=w[x.key];
+          if(v && v.filled){
+            any=true;
+            h+='<div class="wprow">'+x.ico+' '+esc(x.name)+
+               '<span>'+v.filled+'か所　'+esc(v.at||'')+'</span></div>';
+          } else {
+            h+='<div class="wprow off">'+x.ico+' '+esc(x.name)+'<span>まだ</span></div>';
+          }
+        });
+        if(!any) h+='<div class="muted" style="margin-top:6px;">まだ何も書かれていません</div>';
+        h+='</div>';
+        box.innerHTML=h;
+      }).catch(function(e){
+        box.innerHTML='<div class="muted" style="margin-top:10px;">'+
+          '見られませんでした：'+esc(String(e.message||e))+'</div>';
+      });
+    });
+  });
 }
 
 /* 本人が開く前に名簿へ入れる。
