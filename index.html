@@ -543,7 +543,7 @@ var CONFIG = {
 };
 
 /* ================= 共通状態 ================= */
-var S = { idToken:null, name:'', today:'', shootDates:[], round:1, karte:null };
+var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null };
 
 /* ================= サーバー通信 ================= */
 /* LINEの合い言葉（IDトークン）は時間が経つと切れる。
@@ -553,12 +553,15 @@ function freshToken(){
     if(window.liff && liff.isLoggedIn()){
       var t = liff.getIDToken();
       if(t) S.idToken = t;
+      var a = liff.getAccessToken();
+      if(a) S.accessToken = a;
     }
   }catch(e){}
   return S.idToken;
 }
 function api(action, payload, retried){
-  var body = Object.assign({ action:action, idToken:S.idToken }, payload || {});
+  var body = Object.assign({ action:action, idToken:S.idToken,
+                            accessToken:S.accessToken }, payload || {});
   /* 返ってこないまま待ち続けると、ぐるぐるが止まらない。25秒で打ち切る */
   var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
   var killer = setTimeout(function(){ if(ctl) ctl.abort(); }, 45000);
@@ -587,6 +590,16 @@ function api(action, payload, retried){
         /* 読み直しも、ログインのやり直しもしない。
            どちらもこの場では新しい合い言葉を取れず、画面が点滅するだけだった。
            いちど閉じて開き直してもらうのが、いちばん確実で早い */
+        throw new Error('LINEの確認が切れました。いちどLINEを閉じて、開き直してください');
+      }
+      /* アクセストークンまで切れていたら、入り直してもらう（1回だけ） */
+      if(!retried && /access token|profile failed/i.test(msg)){
+        var okRetry = true;
+        try{
+          if(sessionStorage.getItem('bm_retoken')) okRetry = false;
+          else sessionStorage.setItem('bm_retoken','1');
+        }catch(e){}
+        if(okRetry && window.liff && liff.login){ liff.login(); return new Promise(function(){}); }
         throw new Error('LINEの確認が切れました。いちどLINEを閉じて、開き直してください');
       }
       throw new Error(msg);
@@ -723,6 +736,7 @@ function boot(){
   liff.init({ liffId: CONFIG.LIFF_ID }).then(function(){
     if(!liff.isLoggedIn()){ liff.login(); return; }
     S.idToken = liff.getIDToken();
+    try{ S.accessToken = liff.getAccessToken(); }catch(e){}
     try{ sessionStorage.removeItem('bm_retoken'); }catch(e){}   /* 入り直せたので札を外す */
     return api('bootstrap', {});
   }).then(function(d){
