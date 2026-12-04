@@ -362,9 +362,12 @@
           text-align:center;box-shadow:0 18px 44px rgba(16,24,34,.26);}
   .prmark{display:inline-block;background:var(--accent);color:#fff;font-size:12px;
           font-weight:700;border-radius:999px;padding:4px 14px;margin-bottom:12px;}
+  .prwho{font-size:13px;font-weight:600;color:var(--sub);margin-bottom:3px;}
   .prhead{font-size:19px;font-weight:700;color:var(--ink);line-height:1.5;}
   .prstreak{margin-top:8px;font-size:13px;font-weight:700;color:var(--accent);}
   .prline{margin-top:9px;font-size:13px;color:#52657d;line-height:1.65;}
+  .prfoot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);
+          font-size:13px;font-weight:600;color:var(--ink);line-height:1.6;}
   .prcard .btn-save{margin-top:16px;}
   /* --- ワーク：セクションの開閉 --- */
   .secwrap{margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
@@ -579,7 +582,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261204a';
+var APP_VER = '20261204b';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null };
 
 /* ================= サーバー通信 ================= */
@@ -2058,12 +2061,14 @@ function saveRecord(){
  * 送れたことと、ひとことを必ず画面に出す。
  * ことばはまっすーの言いそうな形にしてある（直すのは文字だけでよい） */
 var PRAISE_HEAD = [
+  '回答ありがとうございます！',
   '今日もナイスです！',
   'ばっちり届きました！',
-  'いいですね、その調子です！',
   'しっかり受け取りました！',
   'よく続いてます！'
 ];
+/* 前の応募フォームが最後に返していた言葉。ここだけは毎回おなじにする */
+var PRAISE_FOOT = '明日も最高な1日にしていきましょう';
 /* つづいた日数。今日を1日目として、さかのぼって書いた日が並んでいるあいだ数える */
 function streakDays(){
   var d = S.logCache;
@@ -2103,16 +2108,19 @@ function praiseFor(d){
 
   var n = streakDays();
   if(n >= 2) note = n + '日つづいています！';
-  return { head: head, lines: lines.slice(0, 2), note: note };
+  return { who: S.name ? S.name + 'さん' : '', head: head,
+           lines: lines.slice(0, 2), note: note };
 }
 function showPraise(pr){
   var ov = document.createElement('div');
   ov.className = 'prov';
-  var h = '<div class="prcard"><div class="prmark">送れました</div>' +
-          '<div class="prhead">' + esc(pr.head) + '</div>';
+  var h = '<div class="prcard"><div class="prmark">送れました</div>';
+  if(pr.who) h += '<div class="prwho">' + esc(pr.who) + '</div>';
+  h += '<div class="prhead">' + esc(pr.head) + '</div>';
   if(pr.note) h += '<div class="prstreak">' + esc(pr.note) + '</div>';
   pr.lines.forEach(function(x){ h += '<div class="prline">' + esc(x) + '</div>'; });
-  h += '<button class="btn-save" id="btnPrClose">とじる</button></div>';
+  h += '<div class="prfoot">' + esc(PRAISE_FOOT) + '</div>' +
+       '<button class="btn-save" id="btnPrClose">とじる</button></div>';
   ov.innerHTML = h;
   document.body.appendChild(ov);
   var close = function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); };
