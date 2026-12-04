@@ -365,15 +365,24 @@
            margin-top:7px;font-size:12px;color:var(--sub);}
   .stkmeta b{color:var(--accent);font-size:13px;}
   .stkms{display:flex;gap:5px;margin-top:10px;}
-  .stkms span{flex:1;text-align:center;font-size:10px;font-weight:700;color:#aab8c9;
-              background:#f4f7fa;border-radius:6px;padding:3px 0;}
-  .stkms span.done{background:var(--accent);color:#fff;}
+  .stkms span{flex:1;text-align:center;font-size:11px;font-weight:700;color:#aab8c9;
+              background:#f4f7fa;border-radius:999px;padding:5px 0;}
+  .stkms span.done{color:#fff;box-shadow:0 2px 6px rgba(16,24,34,.18);}
   .calhead{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:16px;}
   .calhead span{text-align:center;font-size:10px;color:#9fb0c4;}
   .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px;}
   .cald{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
         border-radius:50%;font-size:11px;font-weight:600;}
   .cald.on{background:var(--accent);color:#fff;}
+  /* --- よくできましたスタンプ --- */
+  .stamp{width:112px;height:112px;border-radius:50%;margin:0 auto 10px;
+         display:flex;align-items:center;justify-content:center;color:#fff;
+         box-shadow:0 10px 22px rgba(16,24,34,.22);transform:rotate(-8deg);}
+  .stamp-in{width:96px;height:96px;border:2px dashed rgba(255,255,255,.85);border-radius:50%;
+            display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;}
+  .stamp b{font-size:32px;font-weight:800;}
+  .stamp span{font-size:11px;margin-top:2px;font-weight:700;}
+  .stamp em{font-style:normal;font-size:10px;font-weight:700;margin-top:5px;letter-spacing:.5px;}
   .cald.none{background:#f4f7fa;color:#c3d0de;}
   .cald.today{box-shadow:0 0 0 2px var(--accent);}
   .cald.fut{visibility:hidden;}
@@ -605,7 +614,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261204c';
+var APP_VER = '20261204d';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null };
 
 /* ================= サーバー通信 ================= */
@@ -2114,7 +2123,39 @@ var PRAISE_FOOT_PM = '明日も最高な1日にしていきましょう';
  *  - 書かなかった日に、ばつも赤も付けない。空のままにしておく
  *  - 区切りは小さく刻む。次の区切りが近いほど人は続けやすい（ゴール勾配）
  */
-var MILESTONES = [5,10,20,30,50,75,100,150,200,250,300,365];
+/* 区切り。遠すぎるとやらなくなるので、いつも手が届くところに次の区切りを置く。
+ * 並びは「前の区切り x 1.3〜2倍」までに抑えてあるので、
+ * 区切りを越えた直後でもバーは必ず半分より右から始まる */
+var MILESTONES = [5,10,20,30,45,60,90,120,180,240,365];
+/* 達成するたびに色が上がっていく。最後は虹 */
+var LEVEL_COLORS = [
+  ['#f7c948','#eaa70b'],   /* きいろ */
+  ['#5ec27a','#3da35d'],   /* みどり */
+  ['#4fb3e8','#2b8fd0'],   /* みずいろ */
+  ['#4a6cf0','#2f49c9'],   /* あお */
+  ['#9a5cf0','#7a34d6'],   /* むらさき */
+  ['#ec3b78','#c81f5c'],   /* ピンク */
+  ['#e0a325','#a9741a']    /* ゴールド */
+];
+var RAINBOW = 'linear-gradient(135deg,#f7c948,#5ec27a,#4fb3e8,#9a5cf0,#ec3b78)';
+/* いくつ区切りを越えたか */
+function levelOf(tot){
+  var n = 0;
+  MILESTONES.forEach(function(m){ if(tot >= m) n++; });
+  return n;
+}
+/* 何番目のスタンプの色か（0から） */
+function stampBg(i){
+  if(i >= LEVEL_COLORS.length) return RAINBOW;
+  var c = LEVEL_COLORS[i];
+  return 'linear-gradient(160deg,' + c[0] + ',' + c[1] + ')';
+}
+/* いま押されているスタンプの色。1つも達成していないうちは淡い色 */
+function nowBg(tot){
+  var lv = levelOf(tot);
+  if(lv === 0) return 'linear-gradient(160deg,#f7d98a,#f0bf54)';
+  return stampBg(lv - 1);
+}
 
 function dkey(t){
   return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);
@@ -2161,29 +2202,49 @@ function prevMilestone(n){
   for(var i = 0; i < MILESTONES.length; i++){ if(MILESTONES[i] <= n) p = MILESTONES[i]; }
   return p;
 }
-/* ゲージ＋区切りの点 */
+/* ゲージ＋スタンプの列
+ * バーは0から数えて次の区切りまでの割合で出す。
+ * 前の区切りからの割合にすると、越えた直後に空っぽへ戻って気持ちが折れるため */
 function gaugeHtml(tot){
   var goal = nextMilestone(tot);
+  var bg = nowBg(tot);
   if(!goal){
-    return '<div class="stkbar"><i style="width:100%"></i></div>'+
-           '<div class="stkmeta">'+tot+'日ぶん書けました！ここまで来た人はほとんどいません</div>';
+    return '<div class="stkbar"><i style="width:100%;background:'+RAINBOW+'"></i></div>'+
+           '<div class="stkmeta"><b>'+tot+'日ぶん書けました！</b></div>'+
+           stampRowHtml(tot);
   }
-  var from = prevMilestone(tot);
-  var pc = Math.round((tot - from) / (goal - from) * 100);
-  if(pc < 4) pc = 4;
+  var pc = Math.round(tot / goal * 100);
+  if(pc < 6) pc = 6;
+  if(pc > 99) pc = 99;
   var rest = goal - tot;
   var msg = rest === 1 ? 'あと1日で'+goal+'日！' : 'あと'+rest+'日で'+goal+'日';
-  var h = '<div class="stkbar"><i style="width:'+pc+'%"></i></div>'+
-          '<div class="stkmeta"><b>'+esc(msg)+'</b><span>'+tot+' / '+goal+'日</span></div>'+
-          '<div class="stkms">';
-  MILESTONES.slice(0, 7).forEach(function(m){
-    h += '<span class="'+(tot >= m ? 'done' : '')+'">'+m+'</span>';
+  return '<div class="stkbar"><i style="width:'+pc+'%;background:'+bg+'"></i></div>'+
+         '<div class="stkmeta"><b>'+esc(msg)+'</b><span>'+tot+' / '+goal+'日</span></div>'+
+         stampRowHtml(tot);
+}
+/* 集めたスタンプの列。今いるところの前後だけ出す（先が長すぎると見るのが嫌になる） */
+function stampRowHtml(tot){
+  var lv = levelOf(tot);
+  var from = Math.max(0, lv - 2);
+  var list = MILESTONES.slice(from, from + 5);
+  var h = '<div class="stkms">';
+  list.forEach(function(m, k){
+    var i = from + k;
+    if(tot >= m) h += '<span class="done" style="background:'+stampBg(i)+'">'+m+'</span>';
+    else h += '<span>'+m+'</span>';
   });
   return h + '</div>';
+}
+/* 「よくできました」のスタンプ。区切りを越えたその日だけ出す */
+function stampHtml(n, i){
+  return '<div class="stamp" style="background:'+stampBg(i)+'">'+
+         '<div class="stamp-in"><b>'+n+'</b><span>日</span>'+
+         '<em>よくできました</em></div></div>';
 }
 /* スタンプのカレンダー。今日の週の土曜までで4週ぶん出す（月をまたいでも途切れない） */
 function calHtml(){
   var has = writtenDays();
+  var bg = nowBg(totalDays());
   var end = parseDay(S.today);
   if(!end) return '';
   end.setDate(end.getDate() + (6 - end.getDay()));   /* その週の土曜 */
@@ -2195,12 +2256,12 @@ function calHtml(){
   var t = new Date(start.getTime());
   for(var i = 0; i < 28; i++){
     var k = dkey(t);
-    var cls = 'cald';
+    var cls = 'cald', st = '';
     if(k > S.today) cls += ' fut';
-    else if(has[k]) cls += ' on';
+    else if(has[k]){ cls += ' on'; st = ' style="background:'+bg+'"'; }
     else cls += ' none';
     if(k === S.today) cls += ' today';
-    h += '<span class="'+cls+'">'+t.getDate()+'</span>';
+    h += '<span class="'+cls+'"'+st+'>'+t.getDate()+'</span>';
     t.setDate(t.getDate() + 1);
   }
   return h + '</div>';
@@ -2267,15 +2328,20 @@ function praiseFor(d){
 
   var n = streakDays();
   if(n >= 2) note = n + '日つづいています！';
+  /* 今日ちょうど区切りに届いたか。届いた日だけスタンプを押す */
+  var tot = totalDays(), hit = MILESTONES.indexOf(tot);
   return { who: S.name ? S.name + 'さん' : '', head: head,
            lines: lines.slice(0, 2), note: note,
            foot: am ? PRAISE_FOOT_AM : PRAISE_FOOT_PM,
-           gauge: gaugeHtml(totalDays()) };
+           gauge: gaugeHtml(tot),
+           stamp: hit >= 0 ? stampHtml(tot, hit) : '' };
 }
 function showPraise(pr){
   var ov = document.createElement('div');
   ov.className = 'prov';
-  var h = '<div class="prcard"><div class="prmark">送れました</div>';
+  var h = '<div class="prcard">';
+  if(pr.stamp) h += pr.stamp;
+  else h += '<div class="prmark">送れました</div>';
   if(pr.who) h += '<div class="prwho">' + esc(pr.who) + '</div>';
   h += '<div class="prhead">' + esc(pr.head) + '</div>';
   if(pr.note) h += '<div class="prstreak">' + esc(pr.note) + '</div>';
