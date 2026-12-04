@@ -355,6 +355,29 @@
   .phbody{flex:1;display:flex;align-items:center;justify-content:center;
           padding:0 12px 16px;min-height:0;}
   .phbody img{max-width:100%;max-height:100%;border-radius:10px;}
+  /* --- つづいた日数・ゲージ・スタンプカレンダー --- */
+  .stkcard{padding:16px 16px 14px;}
+  .stkbig{font-size:18px;font-weight:700;color:var(--ink);margin-bottom:12px;}
+  .stkbar{height:10px;background:#eef2f7;border-radius:999px;overflow:hidden;}
+  .stkbar i{display:block;height:100%;background:var(--accent);border-radius:999px;
+            transition:width .6s ease;}
+  .stkmeta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+           margin-top:7px;font-size:12px;color:var(--sub);}
+  .stkmeta b{color:var(--accent);font-size:13px;}
+  .stkms{display:flex;gap:5px;margin-top:10px;}
+  .stkms span{flex:1;text-align:center;font-size:10px;font-weight:700;color:#aab8c9;
+              background:#f4f7fa;border-radius:6px;padding:3px 0;}
+  .stkms span.done{background:var(--accent);color:#fff;}
+  .calhead{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:16px;}
+  .calhead span{text-align:center;font-size:10px;color:#9fb0c4;}
+  .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px;}
+  .cald{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
+        border-radius:50%;font-size:11px;font-weight:600;}
+  .cald.on{background:var(--accent);color:#fff;}
+  .cald.none{background:#f4f7fa;color:#c3d0de;}
+  .cald.today{box-shadow:0 0 0 2px var(--accent);}
+  .cald.fut{visibility:hidden;}
+  .prgauge{margin-top:14px;text-align:left;}
   /* --- 送れたときのねぎらい --- */
   .prov{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(16,24,34,.52);
         z-index:95;display:flex;align-items:center;justify-content:center;padding:22px;}
@@ -582,7 +605,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261204b';
+var APP_VER = '20261204c';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null };
 
 /* ================= サーバー通信 ================= */
@@ -971,6 +994,8 @@ function renderRecord(diary){
       '<textarea id="rec_明日" placeholder="小さなことで大丈夫です">'+esc(diary['明日やること']||'')+'</textarea></div>';
   }
   html+='</div>';
+  /* つづいた日数とスタンプ。ログが届いてから中身を入れる */
+  html+='<div id="streakbox"></div>';
   /* これまで書いたぶんを下に出す。自分で見返せるように */
   html+='<div id="recordlog"></div>';
   $('view-record').innerHTML=html;
@@ -1008,11 +1033,12 @@ function renderRecord(diary){
 function loadRecordLog(){
   var box=$('recordlog'); if(!box) return;
   if(S.logCache){ renderRecordLog(S.logCache); return; }
-  api('getLog',{limit:60}).then(function(d){
+  api('getLog',{limit:400}).then(function(d){
     S.logCache=d; renderRecordLog(d);
   }).catch(function(){});
 }
 function renderRecordLog(d){
+  renderStreakBox();
   var box=$('recordlog'); if(!box) return;
   var days=((d&&d.days)||[]).filter(function(x){ return x.date !== S.today; });
   if(!days.length){ box.innerHTML=''; return; }
@@ -2051,6 +2077,7 @@ function saveRecord(){
     S.logCache=null;                       /* 書いたぶんを読み返しに反映させる */
     btn.disabled=false; btn.textContent='保存する';
     showPraise(pr);
+    loadRecordLog();                       /* ゲージとカレンダーを今日のぶんで描き直す */
   }).catch(function(){
     alert2('保存できませんでした。もう一度お試しください'); btn.disabled=false; btn.textContent='保存する';
   });
@@ -2060,15 +2087,134 @@ function saveRecord(){
  * アプリにしてから何も返らなくなり、届いたか不安になるという声があったので、
  * 送れたことと、ひとことを必ず画面に出す。
  * ことばはまっすーの言いそうな形にしてある（直すのは文字だけでよい） */
-var PRAISE_HEAD = [
+/* 朝に送ったときと、夜に送ったときで言葉を変える。
+ * 朝はこれから1日が始まるので送り出す言葉、夜は1日の終わりなのでねぎらう言葉。
+ * 夜の「回答ありがとうございます」と締めの一文は、前の応募フォームが返していた言葉そのまま */
+var PRAISE_HEAD_AM = [
+  'おはようございます！',
+  '朝いちで測れましたね！',
+  'いいスタートです！',
+  '今日の数字、受け取りました！'
+];
+var PRAISE_HEAD_PM = [
   '回答ありがとうございます！',
   '今日もナイスです！',
   'ばっちり届きました！',
   'しっかり受け取りました！',
   'よく続いてます！'
 ];
-/* 前の応募フォームが最後に返していた言葉。ここだけは毎回おなじにする */
-var PRAISE_FOOT = '明日も最高な1日にしていきましょう';
+var PRAISE_FOOT_AM = '今日も張り切っていきましょう';
+var PRAISE_FOOT_PM = '明日も最高な1日にしていきましょう';
+
+/* ================= つづいた日数とスタンプ =================
+ * 考え方（直すときはここを読んでから）
+ *  - 大きい数字は「つづいている日数」。きのうまで書けていれば、そのまま伸びる
+ *  - ゲージは「ぜんぶで書いた日数」で動かす。こちらは1日とんでも減らない。
+ *    減るゲージは、1回とんだところでやめてしまう人を増やすため分けている
+ *  - 書かなかった日に、ばつも赤も付けない。空のままにしておく
+ *  - 区切りは小さく刻む。次の区切りが近いほど人は続けやすい（ゴール勾配）
+ */
+var MILESTONES = [5,10,20,30,50,75,100,150,200,250,300,365];
+
+function dkey(t){
+  return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);
+}
+function parseDay(v){
+  var a = String(v||'').split('-');
+  if(a.length < 3) return null;
+  var t = new Date(Number(a[0]), Number(a[1]) - 1, Number(a[2]));
+  return isNaN(t.getTime()) ? null : t;
+}
+/* 書いた日の一覧。今日のぶんは、まだ保存前でも入れておく */
+function writtenDays(){
+  var has = {};
+  var d = S.logCache;
+  if(d && d.days) d.days.forEach(function(x){ if(x.date) has[String(x.date)] = true; });
+  has[S.today] = true;
+  return has;
+}
+/* つづいた日数。今日からさかのぼって、書いた日が並んでいるあいだ数える */
+function streakDays(){
+  var has = writtenDays();
+  var t = parseDay(S.today);
+  if(!t) return 0;
+  var n = 0;
+  for(var i = 0; i < 1000; i++){
+    if(!has[dkey(t)]) break;
+    n++;
+    t.setDate(t.getDate() - 1);
+  }
+  return n;
+}
+/* ぜんぶで書いた日数 */
+function totalDays(){
+  var has = writtenDays(), n = 0;
+  for(var k in has){ if(has[k]) n++; }
+  return n;
+}
+function nextMilestone(n){
+  for(var i = 0; i < MILESTONES.length; i++){ if(MILESTONES[i] > n) return MILESTONES[i]; }
+  return null;
+}
+function prevMilestone(n){
+  var p = 0;
+  for(var i = 0; i < MILESTONES.length; i++){ if(MILESTONES[i] <= n) p = MILESTONES[i]; }
+  return p;
+}
+/* ゲージ＋区切りの点 */
+function gaugeHtml(tot){
+  var goal = nextMilestone(tot);
+  if(!goal){
+    return '<div class="stkbar"><i style="width:100%"></i></div>'+
+           '<div class="stkmeta">'+tot+'日ぶん書けました！ここまで来た人はほとんどいません</div>';
+  }
+  var from = prevMilestone(tot);
+  var pc = Math.round((tot - from) / (goal - from) * 100);
+  if(pc < 4) pc = 4;
+  var rest = goal - tot;
+  var msg = rest === 1 ? 'あと1日で'+goal+'日！' : 'あと'+rest+'日で'+goal+'日';
+  var h = '<div class="stkbar"><i style="width:'+pc+'%"></i></div>'+
+          '<div class="stkmeta"><b>'+esc(msg)+'</b><span>'+tot+' / '+goal+'日</span></div>'+
+          '<div class="stkms">';
+  MILESTONES.slice(0, 7).forEach(function(m){
+    h += '<span class="'+(tot >= m ? 'done' : '')+'">'+m+'</span>';
+  });
+  return h + '</div>';
+}
+/* スタンプのカレンダー。今日の週の土曜までで4週ぶん出す（月をまたいでも途切れない） */
+function calHtml(){
+  var has = writtenDays();
+  var end = parseDay(S.today);
+  if(!end) return '';
+  end.setDate(end.getDate() + (6 - end.getDay()));   /* その週の土曜 */
+  var start = new Date(end.getTime());
+  start.setDate(start.getDate() - 27);
+  var h = '<div class="calhead">';
+  ['日','月','火','水','木','金','土'].forEach(function(w){ h += '<span>'+w+'</span>'; });
+  h += '</div><div class="calgrid">';
+  var t = new Date(start.getTime());
+  for(var i = 0; i < 28; i++){
+    var k = dkey(t);
+    var cls = 'cald';
+    if(k > S.today) cls += ' fut';
+    else if(has[k]) cls += ' on';
+    else cls += ' none';
+    if(k === S.today) cls += ' today';
+    h += '<span class="'+cls+'">'+t.getDate()+'</span>';
+    t.setDate(t.getDate() + 1);
+  }
+  return h + '</div>';
+}
+/* 記録画面にいつも出しておくカード */
+function renderStreakBox(){
+  var box = $('streakbox');
+  if(!box) return;
+  if(!S.logCache){ box.innerHTML = ''; return; }
+  var st = streakDays(), tot = totalDays();
+  var head = st >= 2 ? st + '日つづいています' : '今日のぶん、書けました';
+  box.innerHTML = '<div class="card stkcard"><div class="stkbig">'+esc(head)+'</div>'+
+    gaugeHtml(tot) + calHtml() + '</div>';
+}
 /* つづいた日数。今日を1日目として、さかのぼって書いた日が並んでいるあいだ数える */
 function streakDays(){
   var d = S.logCache;
@@ -2089,27 +2235,42 @@ function streakDays(){
   }
   return n;
 }
-/* 入れた中身を見て、ひとことを決める */
+/* 入れた中身を見て、ひとことを決める。朝に送ったか夜に送ったかで言葉が変わる */
 function praiseFor(d){
-  var head = PRAISE_HEAD[Math.floor(Math.random() * PRAISE_HEAD.length)];
+  var am = currentPart() === 'am';
+  var set = am ? PRAISE_HEAD_AM : PRAISE_HEAD_PM;
+  var head = set[Math.floor(Math.random() * set.length)];
   var lines = [], note = '';
   var kizuki = String((d && d['その日の気づき']) || '').trim();
   var ashita = String((d && d['明日やること']) || '').trim();
   var w = String((d && d['体重']) || '').trim();
+  var size = ['ウエスト','右もも','左もも'].filter(function(k){
+    return String((d && d[k]) || '').trim();
+  }).length;
+  var cond = String((d && d['体調']) || '').trim();
   var steps = Number(String((d && d['歩数']) || '').replace(/[^0-9.]/g, '')) || 0;
   var cate = CATE_KEYS.filter(function(k){ return String((d && d[k]) || '').trim(); }).length;
 
-  if(kizuki.length >= 10) lines.push('気づきまで書けているのが、いちばん大きいです');
-  else if(ashita) lines.push('明日やることまで決められていますね');
-  if(w) lines.push('体重の数字、ちゃんと残りました');
-  if(steps >= 8000) lines.push('今日はよく歩きました');
-  if(cate === 3) lines.push('食事も3つぜんぶ見られています');
+  if(am){
+    if(w) lines.push('体重の数字、ちゃんと残りました');
+    if(size >= 3) lines.push('サイズまで測れているのが強いです');
+    else if(size >= 1) lines.push('サイズも測れていますね');
+    if(cond) lines.push('今日の調子も分かりました');
+  }else{
+    if(kizuki.length >= 10) lines.push('気づきまで書けているのが、いちばん大きいです');
+    else if(ashita) lines.push('明日やることまで決められていますね');
+    if(steps >= 8000) lines.push('今日はよく歩きました');
+    if(cate === 3) lines.push('食事も3つぜんぶ見られています');
+    if(w) lines.push('体重の数字、ちゃんと残りました');
+  }
   if(!lines.length) lines.push('書けるところだけでも、ちゃんと前に進んでいます');
 
   var n = streakDays();
   if(n >= 2) note = n + '日つづいています！';
   return { who: S.name ? S.name + 'さん' : '', head: head,
-           lines: lines.slice(0, 2), note: note };
+           lines: lines.slice(0, 2), note: note,
+           foot: am ? PRAISE_FOOT_AM : PRAISE_FOOT_PM,
+           gauge: gaugeHtml(totalDays()) };
 }
 function showPraise(pr){
   var ov = document.createElement('div');
@@ -2119,7 +2280,8 @@ function showPraise(pr){
   h += '<div class="prhead">' + esc(pr.head) + '</div>';
   if(pr.note) h += '<div class="prstreak">' + esc(pr.note) + '</div>';
   pr.lines.forEach(function(x){ h += '<div class="prline">' + esc(x) + '</div>'; });
-  h += '<div class="prfoot">' + esc(PRAISE_FOOT) + '</div>' +
+  if(pr.gauge) h += '<div class="prgauge">' + pr.gauge + '</div>';
+  h += '<div class="prfoot">' + esc(pr.foot) + '</div>' +
        '<button class="btn-save" id="btnPrClose">とじる</button></div>';
   ov.innerHTML = h;
   document.body.appendChild(ov);
