@@ -355,6 +355,17 @@
   .phbody{flex:1;display:flex;align-items:center;justify-content:center;
           padding:0 12px 16px;min-height:0;}
   .phbody img{max-width:100%;max-height:100%;border-radius:10px;}
+  /* --- 送れたときのねぎらい --- */
+  .prov{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(16,24,34,.52);
+        z-index:95;display:flex;align-items:center;justify-content:center;padding:22px;}
+  .prcard{background:#fff;border-radius:18px;padding:22px 20px 18px;width:100%;max-width:330px;
+          text-align:center;box-shadow:0 18px 44px rgba(16,24,34,.26);}
+  .prmark{display:inline-block;background:var(--accent);color:#fff;font-size:12px;
+          font-weight:700;border-radius:999px;padding:4px 14px;margin-bottom:12px;}
+  .prhead{font-size:19px;font-weight:700;color:var(--ink);line-height:1.5;}
+  .prstreak{margin-top:8px;font-size:13px;font-weight:700;color:var(--accent);}
+  .prline{margin-top:9px;font-size:13px;color:#52657d;line-height:1.65;}
+  .prcard .btn-save{margin-top:16px;}
   /* --- ワーク：セクションの開閉 --- */
   .secwrap{margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
   .sechead{display:flex;align-items:center;gap:8px;width:100%;text-align:left;
@@ -568,7 +579,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261203h';
+var APP_VER = '20261204a';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null };
 
 /* ================= サーバー通信 ================= */
@@ -2032,13 +2043,83 @@ function saveRecord(){
   if($('rec_気づき')) data['その日の気づき']=$('rec_気づき').value;
   if($('rec_明日')) data['明日やること']=$('rec_明日').value;
   S.dirty = false;                       /* 保存できたら、また最新で描き換えてよい */
+  var pr = praiseFor(data);              /* 消す前のログで、つづいた日数を数える */
   api('saveDaily',{data:data}).then(function(){
     S.logCache=null;                       /* 書いたぶんを読み返しに反映させる */
-    toast('保存しました'); btn.disabled=false; btn.textContent='保存する';
+    btn.disabled=false; btn.textContent='保存する';
+    showPraise(pr);
   }).catch(function(){
     alert2('保存できませんでした。もう一度お試しください'); btn.disabled=false; btn.textContent='保存する';
   });
 }
+/* ================= 送れたときのねぎらい =================
+ * 前は応募フォームだったので、送ると返事がきていた。
+ * アプリにしてから何も返らなくなり、届いたか不安になるという声があったので、
+ * 送れたことと、ひとことを必ず画面に出す。
+ * ことばはまっすーの言いそうな形にしてある（直すのは文字だけでよい） */
+var PRAISE_HEAD = [
+  '今日もナイスです！',
+  'ばっちり届きました！',
+  'いいですね、その調子です！',
+  'しっかり受け取りました！',
+  'よく続いてます！'
+];
+/* つづいた日数。今日を1日目として、さかのぼって書いた日が並んでいるあいだ数える */
+function streakDays(){
+  var d = S.logCache;
+  if(!d || !d.days) return 0;
+  var has = {};
+  d.days.forEach(function(x){ if(x.date) has[String(x.date)] = true; });
+  has[S.today] = true;
+  var p = String(S.today).split('-');
+  if(p.length < 3) return 0;
+  var t = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  var n = 0;
+  for(var i = 0; i < 400; i++){
+    var k = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) +
+            '-' + ('0' + t.getDate()).slice(-2);
+    if(!has[k]) break;
+    n++;
+    t.setDate(t.getDate() - 1);
+  }
+  return n;
+}
+/* 入れた中身を見て、ひとことを決める */
+function praiseFor(d){
+  var head = PRAISE_HEAD[Math.floor(Math.random() * PRAISE_HEAD.length)];
+  var lines = [], note = '';
+  var kizuki = String((d && d['その日の気づき']) || '').trim();
+  var ashita = String((d && d['明日やること']) || '').trim();
+  var w = String((d && d['体重']) || '').trim();
+  var steps = Number(String((d && d['歩数']) || '').replace(/[^0-9.]/g, '')) || 0;
+  var cate = CATE_KEYS.filter(function(k){ return String((d && d[k]) || '').trim(); }).length;
+
+  if(kizuki.length >= 10) lines.push('気づきまで書けているのが、いちばん大きいです');
+  else if(ashita) lines.push('明日やることまで決められていますね');
+  if(w) lines.push('体重の数字、ちゃんと残りました');
+  if(steps >= 8000) lines.push('今日はよく歩きました');
+  if(cate === 3) lines.push('食事も3つぜんぶ見られています');
+  if(!lines.length) lines.push('書けるところだけでも、ちゃんと前に進んでいます');
+
+  var n = streakDays();
+  if(n >= 2) note = n + '日つづいています！';
+  return { head: head, lines: lines.slice(0, 2), note: note };
+}
+function showPraise(pr){
+  var ov = document.createElement('div');
+  ov.className = 'prov';
+  var h = '<div class="prcard"><div class="prmark">送れました</div>' +
+          '<div class="prhead">' + esc(pr.head) + '</div>';
+  if(pr.note) h += '<div class="prstreak">' + esc(pr.note) + '</div>';
+  pr.lines.forEach(function(x){ h += '<div class="prline">' + esc(x) + '</div>'; });
+  h += '<button class="btn-save" id="btnPrClose">とじる</button></div>';
+  ov.innerHTML = h;
+  document.body.appendChild(ov);
+  var close = function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); };
+  ov.querySelector('#btnPrClose').addEventListener('click', close);
+  ov.addEventListener('click', function(ev){ if(ev.target === ov) close(); });
+}
+
 function selected(groupId){
   var on=$(groupId).querySelector('.choice.on'); return on?on.dataset.val:'';
 }
