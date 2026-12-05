@@ -376,6 +376,13 @@
   .stkms span{flex:1;text-align:center;font-size:11px;font-weight:700;color:#aab8c9;
               background:#f4f7fa;border-radius:999px;padding:5px 0;}
   .stkms span.done{color:#fff;box-shadow:0 2px 6px rgba(16,24,34,.18);}
+  /* --- 次のセッション --- */
+  .sescard{background:linear-gradient(180deg,#fff,#fbf7ff);border-color:#e3d6f3;}
+  .seshead{font-size:13px;font-weight:700;color:#7a5bb5;letter-spacing:.3px;}
+  .seswhen{font-size:19px;font-weight:700;color:var(--ink);margin-top:4px;}
+  .sesno{font-size:12px;font-weight:600;color:var(--sub);}
+  .sestip{margin-top:9px;font-size:13px;line-height:1.75;color:var(--sub);}
+
   /* --- 書く日の切り替え --- */
   .recdate{float:right;font-weight:600;}
   .recdate input{border:1px solid var(--line);border-radius:10px;padding:5px 8px;
@@ -635,9 +642,10 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261206a';
+var APP_VER = '20261206b';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null,
-          recDate:'', diaryToday:null };   /* recDate が空なら今日のぶんを書いている */
+          recDate:'', diaryToday:null,   /* recDate が空なら今日のぶんを書いている */
+          nextSession:null };           /* エルメの予約から来る次のセッション */
 
 /* ================= サーバー通信 ================= */
 /* LINEの合い言葉（IDトークン）は時間が経つと切れる。
@@ -802,6 +810,7 @@ function applyBoot(d){
   S.bootDone = true;
   $('hello').textContent = S.name ? (S.name+' さん') : 'ようこそ';
   S.diaryToday = d.todayDiary || {};
+  S.nextSession = d.nextSession || null;
   /* 打ちはじめていたら書き換えない。数字を消してしまわないため。
      過去の日を書いている最中も、今日のぶんで描き換えない */
   if(!S.dirty && !S.recDate) renderRecord(d.todayDiary);
@@ -986,6 +995,33 @@ function bindTipTabs(){
   });
 }
 
+/* 今日から数えて、その日まであと何日か */
+function daysUntil(iso){
+  var p=String(iso||'').split('-'); if(p.length<3) return null;
+  var t=new Date(); t.setHours(0,0,0,0);
+  var d=new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+  return Math.round((d-t)/86400000);
+}
+/* 次のセッションの知らせ。エルメのサロン予約から来る。
+   日が近づいたら、先に書き出しておくよう声をかける */
+function sessionCardHtml(){
+  var x = S.nextSession;
+  if(!x || !x.when) return '';
+  var day = String(x.when).slice(0,10), hm = String(x.when).slice(11,16);
+  var left = daysUntil(day);
+  if(left === null || left < 0) return '';
+  var head = (left===0) ? '今日はセッションの日です' :
+             (left===1) ? 'あしたはセッションです' :
+             ('次のセッションまで あと'+left+'日');
+  var h = '<div class="card sescard"><div class="seshead">'+esc(head)+'</div>'+
+          '<div class="seswhen">'+esc(mmdd(day))+(hm?('　'+esc(hm)):'')+
+          (x.no?('　<span class="sesno">'+x.no+'回目</span>'):'')+'</div>';
+  if(left <= 3){
+    h += '<div class="sestip">聞きたいこと、うまくいったこと、しんどかったことを、'+
+         '先に書き出しておくと、当日の45分がぐっと深くなります</div>';
+  }
+  return h + '</div>';
+}
 /* 記録の見出し。日付を押すと別の日に切り替わる */
 function recHeadHtml(){
   var d = recDate(), past = isPastRec();
@@ -1005,7 +1041,7 @@ function renderRecord(diary){
   S.diary = diary;
   var part = currentPart();
 
-  var html = tipTabsHtml();
+  var html = sessionCardHtml() + tipTabsHtml();
   /* 過去の日を書いているときは、朝・夜の切り替えを出さない（ぜんぶ出ているので） */
   if(!isPastRec()){
     html+='<div class="partsw">';
