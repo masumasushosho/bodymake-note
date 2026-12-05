@@ -142,6 +142,10 @@
     gap:2px;font-size:11px;color:var(--sub);cursor:pointer;background:none;border:none;
     padding:0 2px;white-space:nowrap;}
   .tab .ico{font-size:20px;line-height:1;}
+  .tab-ex{font-size:10px;letter-spacing:-.2px;}   /* 7文字ぶんなので少しだけ詰める */
+  /* EX の下に読みを小さく出す（原本のシート名「リフォームEx」に合わせた表記） */
+  ruby.exrb{ruby-position:under;}
+  ruby.exrb rt{font-size:9px;font-weight:500;color:var(--sub);letter-spacing:0;}
   .tipcard{background:var(--accent-weak);border:1px solid var(--accent);}
   .tiprow{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.7;margin-top:4px;}
   .tiprow span{width:20px;flex:none;text-align:center;}
@@ -603,7 +607,7 @@
   <div id="savebar" class="savebar"></div>
   <nav class="tabs">
     <button class="tab on" data-view="record"><span class="ico">✏️</span>今日の記録</button>
-    <button class="tab" data-view="homework"><span class="ico">🏋️</span>宿題</button>
+    <button class="tab tab-ex" data-view="homework"><span class="ico">🏋️</span>リフォームEX</button>
     <button class="tab" data-view="photo"><span class="ico">📷</span>姿勢写真</button>
     <button class="tab" data-view="trend"><span class="ico">📈</span>推移</button>
     <button class="tab" data-view="work"><span class="ico">📒</span>ワーク</button>
@@ -627,7 +631,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261205a';
+var APP_VER = '20261206a';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null,
           recDate:'', diaryToday:null };   /* recDate が空なら今日のぶんを書いている */
 
@@ -917,6 +921,7 @@ function diaryOf(date){
     if(x.date !== date) continue;
     return {
       '体重':x.weight, 'ウエスト':x.waist, '右もも':x.thighR, '左もも':x.thighL,
+      'カテ1':x.cate1, 'カテ2':x.cate2, 'カテ3':x.cate3,
       '歩数':x.steps, '体調':x.cond, '運動':x.exercise,
       'その日の気づき':x.did, '明日やること':x.plan
     };
@@ -962,7 +967,7 @@ function tipTabsHtml(){
   return '<div class="card tipcard" id="tipTabs">'+
     '<b>画面の下に5つのタブがあります</b>'+
     '<div class="tiprow"><span>✏️</span>今日の記録　体重とできたことを書く</div>'+
-    '<div class="tiprow"><span>🏋️</span>宿題　今日やるリフォームExが出てきます</div>'+
+    '<div class="tiprow"><span>🏋️</span>リフォームEX　今日やるぶんが出てきます</div>'+
     '<div class="tiprow"><span>📷</span>姿勢写真　アプリから直接撮って送れます</div>'+
     '<div class="tiprow"><span>📈</span>推移　体重とサイズのグラフ</div>'+
     '<div class="tiprow"><span>📒</span>ワーク　目標設定・ライフサークル・読書記録など</div>'+
@@ -986,8 +991,8 @@ function recHeadHtml(){
   if(past){
     h += '<div class="pastbar"><b>'+esc(mmdd(d))+'（'+esc(daysAgo(d))+'）のぶんを書いています</b>'+
          '<button class="mini" id="btnToday">今日にもどす</button>'+
-         '<span class="pastnote">食事の3つは、前に選んだぶんを画面に出せません。'+
-         '選ばずに保存すれば、前のまま残ります</span></div>';
+         '<span class="pastnote">前に入れたぶんが出ています。'+
+         '空のままにした欄は、前の中身がそのまま残ります</span></div>';
   }
   return h;
 }
@@ -2852,8 +2857,8 @@ function loadHomework(force){
 
 function renderHomework(d){
   if(!d.items || !d.items.length){
-    $('view-homework').innerHTML='<div class="card"><h2>宿題</h2>'+
-      '<div class="empty">まだ宿題は出ていません<br>次のセッションで一緒に決めましょう！</div></div>';
+    $('view-homework').innerHTML='<div class="card"><h2 class="exttl">リフォーム<ruby class="exrb">EX<rt>エクササイズ</rt></ruby></h2>'+
+      '<div class="empty">まだ出ていません<br>次のセッションで一緒に決めましょう！</div></div>';
     return;
   }
   var byId={}; d.items.forEach(function(x){ byId[x.id]=x; });
@@ -2869,8 +2874,8 @@ function renderHomework(d){
   var left=list.filter(function(x){ return !doneToday[x.id]; }).length;
   var many=menus.length>1;
 
-  var h='<div class="card"><div class="hw-head">'+
-        '<span class="hw-set">'+(many?(no===todayNo?'今日のメニュー':'メニュー '+no):'あなたの宿題')+'</span>'+
+  var h='<div class="card"><h2 class="exttl">リフォーム<ruby class="exrb">EX<rt>エクササイズ</rt></ruby></h2><div class="hw-head">'+
+        '<span class="hw-set">'+(many?(no===todayNo?'今日のメニュー':'メニュー '+no):'あなたのメニュー')+'</span>'+
         (many?'<span class="hw-given">'+no+' ／ '+menus.length+'</span>'
              :(d.given?'<span class="hw-given">'+esc(d.given)+' から</span>':''))+
         '</div><div class="ex-body">'+list.length+'種目'+
