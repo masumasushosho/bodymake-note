@@ -642,7 +642,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261206b';
+var APP_VER = '20261206c';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null,
           recDate:'', diaryToday:null,   /* recDate が空なら今日のぶんを書いている */
           nextSession:null };           /* エルメの予約から来る次のセッション */
@@ -1018,7 +1018,7 @@ function sessionCardHtml(){
           (x.no?('　<span class="sesno">'+x.no+'回目</span>'):'')+'</div>';
   if(left <= 3){
     h += '<div class="sestip">聞きたいこと、うまくいったこと、しんどかったことを、'+
-         '先に書き出しておくと、当日の45分がぐっと深くなります</div>';
+         '先に書き出しておくと、当日のセッションがぐっと深くなります</div>';
   }
   return h + '</div>';
 }
