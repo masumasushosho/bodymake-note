@@ -128,9 +128,13 @@
     padding:0 2px;white-space:nowrap;}
   .tab .ico{font-size:20px;line-height:1;}
   .tab-ex{font-size:10px;letter-spacing:-.2px;}   /* 7文字ぶんなので少しだけ詰める */
-  /* EX の下に読みを小さく出す（原本のシート名「リフォームEx」に合わせた表記） */
-  ruby.exrb{ruby-position:under;}
-  ruby.exrb rt{font-size:9px;font-weight:500;color:var(--sub);letter-spacing:0;}
+  /* EX の下に読みを小さく出す（原本のシート名「リフォームEx」に合わせた表記）。
+     ruby は rt の幅に引っ張られて EX の前後に隙間ができるので、下へ重ねて出す */
+  .exttl{padding-bottom:10px;}
+  .exrb{position:relative;display:inline-block;}
+  .exrb i{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;
+          font-style:normal;font-weight:500;font-size:9px;color:var(--sub);
+          letter-spacing:.5px;white-space:nowrap;}
   .tipcard{background:var(--accent-weak);border:1px solid var(--accent);}
   .tiprow{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.7;margin-top:4px;}
   .tiprow span{width:20px;flex:none;text-align:center;}
