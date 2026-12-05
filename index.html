@@ -368,6 +368,15 @@
   .stkms span{flex:1;text-align:center;font-size:11px;font-weight:700;color:#aab8c9;
               background:#f4f7fa;border-radius:999px;padding:5px 0;}
   .stkms span.done{color:#fff;box-shadow:0 2px 6px rgba(16,24,34,.18);}
+  /* --- 書く日の切り替え --- */
+  .recdate{float:right;font-weight:600;}
+  .recdate input{border:1px solid var(--line);border-radius:10px;padding:5px 8px;
+                 font-size:13px;color:var(--ink);background:#fff;font-family:inherit;}
+  .pastbar{margin:10px 0 2px;padding:10px 12px;border-radius:12px;
+           background:#fff6e8;border:1px solid #f3d9ad;font-size:13px;color:#8a5a12;line-height:1.6;}
+  .pastbar b{display:block;font-size:14px;margin-bottom:6px;}
+  .pastbar .mini{margin:0 0 6px;}
+  .pastnote{display:block;font-size:12px;color:#a07a3c;}
   .caltitle{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
             font-size:14px;font-weight:700;color:var(--ink);
             display:flex;align-items:baseline;justify-content:space-between;}
@@ -618,8 +627,9 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261204e';
-var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null };
+var APP_VER = '20261205a';
+var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null,
+          recDate:'', diaryToday:null };   /* recDate が空なら今日のぶんを書いている */
 
 /* ================= サーバー通信 ================= */
 /* LINEの合い言葉（IDトークン）は時間が経つと切れる。
@@ -783,8 +793,10 @@ function applyBoot(d){
   if(S.isCoach) $('btnCoach').classList.remove('hidden');
   S.bootDone = true;
   $('hello').textContent = S.name ? (S.name+' さん') : 'ようこそ';
-  /* 打ちはじめていたら書き換えない。数字を消してしまわないため */
-  if(!S.dirty) renderRecord(d.todayDiary);
+  S.diaryToday = d.todayDiary || {};
+  /* 打ちはじめていたら書き換えない。数字を消してしまわないため。
+     過去の日を書いている最中も、今日のぶんで描き換えない */
+  if(!S.dirty && !S.recDate) renderRecord(d.todayDiary);
   $('loading').classList.add('hidden');
   if(!S.tabsReady){
     S.tabsReady=true;
@@ -889,7 +901,30 @@ var PART_PM = ['歩数','カテ1','カテ2','カテ3','運動','その日の気�
 var PART_LABEL = { am:'朝', pm:'夜', all:'ぜんぶ' };
 
 /* いま朝の画面か夜の画面か。URLの ?t=am / ?t=pm が最優先、無ければ時刻で決める */
+/* ================= 書く日 =================
+ * 既定は今日。昨日のぶんを入れ忘れた人がいるので、日付を選べるようにしてある。
+ * 過去の日を選んだときは朝と夜をまとめて全部出す（1回で埋めきれるように）。
+ * 保存のとき、空の欄は送らない。GAS側は「送られていない項目は前の値を残す」ので、
+ * 画面に出せない食事の3つ（カテ1〜3）を空振りで消してしまわずに済む */
+function recDate(){ return S.recDate || S.today; }
+function isPastRec(){ return !!S.recDate && S.recDate !== S.today; }
+/* その日に書いてあるぶんを取り出す。ログは英語のキーで届くので入力欄の名前へ戻す */
+function diaryOf(date){
+  if(date === S.today) return S.diaryToday || {};
+  var days = (S.logCache && S.logCache.days) || [];
+  for(var i=0;i<days.length;i++){
+    var x = days[i];
+    if(x.date !== date) continue;
+    return {
+      '体重':x.weight, 'ウエスト':x.waist, '右もも':x.thighR, '左もも':x.thighL,
+      '歩数':x.steps, '体調':x.cond, '運動':x.exercise,
+      'その日の気づき':x.did, '明日やること':x.plan
+    };
+  }
+  return {};
+}
 function currentPart(){
+  if (isPastRec()) return 'all';
   if (S.part) return S.part;
   var q = (location.search.match(/[?&]t=(am|pm|all)/) || [])[1];
   if (q) return q;
@@ -942,24 +977,42 @@ function bindTipTabs(){
   });
 }
 
+/* 記録の見出し。日付を押すと別の日に切り替わる */
+function recHeadHtml(){
+  var d = recDate(), past = isPastRec();
+  var h = '<h2>' + (past ? esc(mmdd(d))+'の記録' : '今日の記録') +
+          '<span class="recdate"><input type="date" id="recDateInput" value="'+esc(d)+
+          '" max="'+esc(S.today)+'"></span></h2>';
+  if(past){
+    h += '<div class="pastbar"><b>'+esc(mmdd(d))+'（'+esc(daysAgo(d))+'）のぶんを書いています</b>'+
+         '<button class="mini" id="btnToday">今日にもどす</button>'+
+         '<span class="pastnote">食事の3つは、前に選んだぶんを画面に出せません。'+
+         '選ばずに保存すれば、前のまま残ります</span></div>';
+  }
+  return h;
+}
 function renderRecord(diary){
   diary = diary || {};
   S.diary = diary;
   var part = currentPart();
 
   var html = tipTabsHtml();
-  html+='<div class="partsw">';
-  ['am','pm','all'].forEach(function(p){
-    html+='<button data-p="'+p+'"'+(p===part?' class="on"':'')+'>'+PART_LABEL[p]+'</button>';
-  });
-  html+='</div>';
+  /* 過去の日を書いているときは、朝・夜の切り替えを出さない（ぜんぶ出ているので） */
+  if(!isPastRec()){
+    html+='<div class="partsw">';
+    ['am','pm','all'].forEach(function(p){
+      html+='<button data-p="'+p+'"'+(p===part?' class="on"':'')+'>'+PART_LABEL[p]+'</button>';
+    });
+    html+='</div>';
+  }
 
-  html+='<div class="card"><h2>今日の記録　<span class="muted num">'+S.today+'</span></h2>';
-  if(part==='am'){
+  html+='<div class="card">';
+  html+=recHeadHtml();
+  if(part==='am' && !isPastRec()){
     html+='<div class="tip">体重とサイズは、起きてトイレを済ませたあと、朝ごはんの前に測りましょう。'+
           '夜に測ると水分や食事の分で数字がブレます</div>';
   }
-  if(part==='pm'){
+  if(part==='pm' && !isPastRec()){
     html+='<div class="tip">1日おつかれさまでした。今日できたことを、ひとつでも書き残しておきましょう</div>';
     /* 前に書いた宣言を先に見せる。自分が何を決めたか思い出してから書いてもらう */
     var yp = S.yesterdayPlan;
@@ -1027,6 +1080,24 @@ function renderRecord(diary){
     });
   });
 
+  /* 日付を変えたら、その日に書いてあるぶんを出し直す */
+  var di = $('recDateInput');
+  if(di) di.addEventListener('change', function(){
+    var v = di.value;
+    if(!v) return;
+    if(v > S.today) v = S.today;
+    S.recDate = (v === S.today) ? '' : v;
+    S.part = null; S.dirty = false;
+    renderRecord(diaryOf(recDate()));
+    renderRecordSave();
+  });
+  var bt = $('btnToday');
+  if(bt) bt.addEventListener('click', function(){
+    S.recDate = ''; S.part = null; S.dirty = false;
+    renderRecord(S.diaryToday || {});
+    renderRecordSave();
+  });
+
   /* 何か1つでも入力したら、あとから届いた最新で描き換えない。
      中身は毎回入れ替わるので、見張りは外の箱に1回だけ付ける */
   if(!S.dirtyHooked){
@@ -1053,7 +1124,7 @@ function loadRecordLog(){
 function renderRecordLog(d){
   renderStreakBox();
   var box=$('recordlog'); if(!box) return;
-  var days=((d&&d.days)||[]).filter(function(x){ return x.date !== S.today; });
+  var days=((d&&d.days)||[]).filter(function(x){ return x.date !== recDate(); });
   if(!days.length){ box.innerHTML=''; return; }
   var open = S.logOpen ? days : days.slice(0,5);
   var h='<div class="card"><h2>これまで書いたこと</h2>';
@@ -2077,19 +2148,28 @@ function renderRecordSave(){
 }
 function saveRecord(){
   var btn=$('btnSaveRecord'); btn.disabled=true; btn.textContent='保存中…';
-  var data={ date:S.today };
-  RECORD_FIELDS.forEach(function(f){ if($('rec_'+f.key)) data[f.key]=$('rec_'+f.key).value; });
-  CATE_KEYS.forEach(function(k){ if($('rec_'+k)) data[k]=selected('rec_'+k); });
-  if($('rec_体調')) data['体調']=selected('rec_体調');
-  if($('rec_運動')) data['運動']=selected('rec_運動');
-  if($('rec_気づき')) data['その日の気づき']=$('rec_気づき').value;
-  if($('rec_明日')) data['明日やること']=$('rec_明日').value;
+  var past = isPastRec();
+  var data={ date:recDate() };
+  /* 過去の日は、空の欄を送らない。送らなければGAS側が前の値をそのまま残す */
+  function put(k, v){
+    if(past && (v === '' || v == null)) return;
+    data[k] = v;
+  }
+  RECORD_FIELDS.forEach(function(f){ if($('rec_'+f.key)) put(f.key, $('rec_'+f.key).value); });
+  CATE_KEYS.forEach(function(k){ if($('rec_'+k)) put(k, selected('rec_'+k)); });
+  if($('rec_体調')) put('体調', selected('rec_体調'));
+  if($('rec_運動')) put('運動', selected('rec_運動'));
+  if($('rec_気づき')) put('その日の気づき', $('rec_気づき').value);
+  if($('rec_明日')) put('明日やること', $('rec_明日').value);
   S.dirty = false;                       /* 保存できたら、また最新で描き換えてよい */
-  var pr = praiseFor(data);              /* 消す前のログで、つづいた日数を数える */
+  /* 今日のぶんだけ、ねぎらいのカードを出す。過去の日は短い知らせで十分 */
+  var pr = past ? null : praiseFor(data);
+  if(!past) S.diaryToday = data;
   api('saveDaily',{data:data}).then(function(){
     S.logCache=null;                       /* 書いたぶんを読み返しに反映させる */
     btn.disabled=false; btn.textContent='保存する';
-    showPraise(pr);
+    if(pr) showPraise(pr);
+    else toast(mmdd(data.date)+'のぶんを入れました！');
     loadRecordLog();                       /* ゲージとカレンダーを今日のぶんで描き直す */
   }).catch(function(){
     alert2('保存できませんでした。もう一度お試しください'); btn.disabled=false; btn.textContent='保存する';
