@@ -376,6 +376,17 @@
   .stkms span{flex:1;text-align:center;font-size:11px;font-weight:700;color:#aab8c9;
               background:#f4f7fa;border-radius:999px;padding:5px 0;}
   .stkms span.done{color:#fff;box-shadow:0 2px 6px rgba(16,24,34,.18);}
+  /* --- コーチが見る推移と記録 --- */
+  .dtrow{display:flex;flex-wrap:wrap;gap:10px;}
+  .dtbox{flex:1 1 120px;min-width:120px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;}
+  .dtk{font-size:11px;color:var(--sub);font-weight:600;}
+  .dtv{font-size:21px;font-weight:700;color:var(--ink);line-height:1.25;}
+  .dtv em{font-style:normal;font-size:11px;font-weight:600;color:var(--sub);margin-left:2px;}
+  .dtd{font-size:11px;color:var(--sub);margin-top:2px;}
+  .dtd.dtdown{color:#2e7d5b;font-weight:600;}
+  .dtd.dtup{color:#a9643f;font-weight:600;}
+  .dttbl th,.dttbl td{font-size:12px;white-space:nowrap;}
+
   /* --- 次のセッション --- */
   .sescard{background:linear-gradient(180deg,#fff,#fbf7ff);border-color:#e3d6f3;}
   .seshead{font-size:13px;font-weight:700;color:#7a5bb5;letter-spacing:.3px;}
@@ -642,7 +653,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261206c';
+var APP_VER = '20261208a';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null,
           recDate:'', diaryToday:null,   /* recDate が空なら今日のぶんを書いている */
           nextSession:null };           /* エルメの予約から来る次のセッション */
@@ -3319,6 +3330,7 @@ function renderAssign(){
         (S.menus.length>1?'／'+S.menus.length+'メニュー':'')+'</span></div>'+
         '<div class="pick"><button class="mini" id="btnBack">← 一覧へもどる</button>'+
         '<button class="mini fill" id="btnCheat">カンペを見る</button>'+
+        '<button class="mini" id="btnDetail">推移と記録を見る</button>'+
         '<button class="mini" id="btnPhotos">姿勢写真を見る</button></div></div>';
 
   h+='<div class="card"><h2>セットから出す</h2><div class="pick">'+
@@ -3359,6 +3371,7 @@ function renderAssign(){
   renderSel();
   $('btnBack').addEventListener('click', renderCoachHome);
   $('btnCheat').addEventListener('click', renderCheat);
+  $('btnDetail').addEventListener('click', renderStuDetail);
   $('btnPhotos').addEventListener('click',function(){ renderStuPhotos(0); });
   $('btnSetAdd').addEventListener('click',function(){
     pullSet($('setSel').value, 'add', 'btnSetAdd', '新しいメニューとして足す');
@@ -3415,6 +3428,120 @@ function selCount(){ return selAll().length; }
 
 /* カンペ。1行＝1種目の横長。指導中はこれを別の画面に出しておく。
  * 写真・やり方・回数・コツ・コーチ用メモが1行に並ぶ */
+/* 受講生の推移と記録を見る。
+ * 受講生が自分の画面で見ているものを、そのまま出すだけ。こちらからは書き換えない。
+ * セッションの前と、フィードバックを書く前にここを開く */
+function dtNum(v){ return (v===''||v==null||isNaN(Number(v))) ? null : Number(v); }
+/* いちばん古い値と、いちばん新しい値と、その差 */
+function dtSpan(days, key){
+  var first=null, last=null;
+  for(var i=0;i<days.length;i++){
+    var v=dtNum(days[i][key]);
+    if(v===null) continue;
+    if(first===null) first=v;
+    last=v;
+  }
+  if(first===null) return null;
+  return { first:first, last:last, diff:Math.round((last-first)*10)/10 };
+}
+function dtStatHtml(days){
+  var keys=[['weight','体重','kg'],['waist','ウエスト','cm'],['thighR','右もも','cm'],['thighL','左もも','cm']];
+  var cells='', any=false;
+  keys.forEach(function(k){
+    var x=dtSpan(days, k[0]);
+    if(!x) return;
+    any=true;
+    var sg = x.diff>0 ? '+' : '';
+    var cls = x.diff<0 ? 'dtdown' : (x.diff>0 ? 'dtup' : '');
+    cells+='<div class="dtbox"><div class="dtk">'+esc(k[1])+'</div>'+
+           '<div class="dtv">'+x.last+'<em>'+k[2]+'</em></div>'+
+           '<div class="dtd '+cls+'">スタート '+x.first+' → '+sg+x.diff+'</div></div>';
+  });
+  if(!any) return '';
+  return '<div class="card"><h2>いまの数字</h2><div class="dtrow">'+cells+'</div></div>';
+}
+function renderStuDetail(){
+  var d=S.target, c=S.coach;
+  var me=(c.students.filter(function(s){return s.lineId===d.lineId;})[0]||{});
+  document.body.classList.add('wide');
+  $('view-coach').innerHTML='<div class="card"><div class="empty">記録を集めています…</div></div>';
+  api('coachDetail',{data:{lineId:d.lineId}}).then(function(p){
+    var days=((p.log&&p.log.days)||[]).slice().sort(function(a,b){
+      return String(a.date)<String(b.date) ? -1 : 1;   /* 古い順にそろえる */
+    });
+    var weeks=(p.trend&&p.trend.weeks)||[];
+    var done=p.done||{};
+    var h='<div class="card"><div class="hw-head">'+
+          '<span class="hw-set">'+esc(me.name||p.name||'')+' さん　推移と記録</span>'+
+          '<span class="hw-given">'+days.length+'日分</span></div>'+
+          '<div class="pick"><button class="mini" id="btnDtBack">← 出す内容にもどる</button>'+
+          '<button class="mini" id="btnDtPhoto">姿勢写真を見る</button></div></div>';
+    if(!days.length && !weeks.length){
+      h+='<div class="card"><div class="empty">まだ記録が入っていません</div></div>';
+      $('view-coach').innerHTML=h;
+      $('btnDtBack').addEventListener('click', renderAssign);
+      $('btnDtPhoto').addEventListener('click', function(){ renderStuPhotos(0); });
+      window.scrollTo(0,0);
+      return;
+    }
+    h+=dtStatHtml(days);
+    if(weeks.length){
+      h+='<div class="card"><h2>週ごとの平均</h2><table><thead><tr>'+
+         '<th>週</th><th>体重</th><th>ウエスト</th><th>歩数</th><th>体調</th></tr></thead><tbody>';
+      weeks.forEach(function(w){
+        h+='<tr><td>'+w.week+'週</td>'+
+           '<td class="num">'+fmt(w.weight)+'</td>'+
+           '<td class="num">'+fmt(w.waist)+'</td>'+
+           '<td class="num">'+fmt(w.steps)+'</td>'+
+           '<td class="num">'+fmt(w.cond)+'</td></tr>';
+      });
+      h+='</tbody></table></div>';
+    }
+    var rev=days.slice().reverse();   /* 画面は新しい順に出す */
+    if(rev.length){
+      h+='<div class="card"><h2>日ごとの数字</h2><table class="dttbl"><thead><tr>'+
+         '<th>日</th><th>体重</th><th>ウエ</th><th>右もも</th><th>左もも</th>'+
+         '<th>歩数</th><th>体調</th><th>運動</th><th>EX</th></tr></thead><tbody>';
+      rev.forEach(function(x){
+        var n=done[x.date]||0;
+        h+='<tr><td>'+esc(mmdd(x.date))+'</td>'+
+           '<td class="num">'+fmt(x.weight)+'</td>'+
+           '<td class="num">'+fmt(x.waist)+'</td>'+
+           '<td class="num">'+fmt(x.thighR)+'</td>'+
+           '<td class="num">'+fmt(x.thighL)+'</td>'+
+           '<td class="num">'+fmt(x.steps)+'</td>'+
+           '<td class="num">'+fmt(x.cond)+'</td>'+
+           '<td>'+esc(x.exercise||'')+'</td>'+
+           '<td class="num">'+(n?n:'—')+'</td></tr>';
+      });
+      h+='</tbody></table></div>';
+      h+='<div class="card"><h2>書いたこと</h2>';
+      var wrote=0;
+      rev.forEach(function(x){
+        var meal=[x.cate1,x.cate2,x.cate3].filter(function(v){return v;}).join('・');
+        if(!x.did && !x.plan && !meal) return;
+        wrote++;
+        h+='<div class="logday"><div class="logdate">'+esc(mmdd(x.date))+
+           '<span class="logago">'+esc(daysAgo(x.date))+'</span></div>';
+        if(meal)   h+='<div class="logrow"><span class="logk">食べたもの</span><span class="logv">'+esc(meal)+'</span></div>';
+        if(x.did)  h+='<div class="logrow"><span class="logk">気づき</span><span class="logv">'+esc(x.did)+'</span></div>';
+        if(x.plan) h+='<div class="logrow"><span class="logk">明日やる</span><span class="logv">'+esc(x.plan)+'</span></div>';
+        h+='</div>';
+      });
+      if(!wrote) h+='<div class="empty">まだ文章は書かれていません</div>';
+      h+='</div>';
+    }
+    $('view-coach').innerHTML=h;
+    $('btnDtBack').addEventListener('click', renderAssign);
+    $('btnDtPhoto').addEventListener('click', function(){ renderStuPhotos(0); });
+    window.scrollTo(0,0);
+  }).catch(function(e){
+    $('view-coach').innerHTML='<div class="card"><div class="empty">読み込めませんでした<br>'+
+      '<span style="font-size:12px;opacity:.8">'+esc(String(e.message||e))+'</span></div>'+
+      '<button class="mini" id="btnDtBack2" style="margin-top:8px;">← 出す内容にもどる</button></div>';
+    var b=$('btnDtBack2'); if(b) b.addEventListener('click', renderAssign);
+  });
+}
 /* 受講生が送った姿勢写真を見る。
  * 写真はドライブに非公開のまま置いてあるので、画像そのものをサーバー越しに受け取る。
  * 一覧は小さい絵、押すと元の大きさで読み直す */
