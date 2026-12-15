@@ -393,6 +393,7 @@
   .seswhen{font-size:19px;font-weight:700;color:var(--ink);margin-top:4px;}
   .sesno{font-size:12px;font-weight:600;color:var(--sub);}
   .sestip{margin-top:9px;font-size:13px;line-height:1.75;color:var(--sub);}
+  .gapcard{background:#fffaf0;border-color:#f0d9a8;}
   .sescard.soon{border-color:#a98ad8;box-shadow:0 0 0 3px #efe6fb;}
   .sescard .mini{margin-top:10px;}
   .acq{margin-bottom:14px;}
@@ -667,7 +668,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261215a';
+var APP_VER = '20261215b';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null,
           recDate:'', diaryToday:null,   /* recDate が空なら今日のぶんを書いている */
           nextSession:null };           /* エルメの予約から来る次のセッション */
@@ -841,6 +842,7 @@ function applyBoot(d){
   /* 打ちはじめていたら書き換えない。数字を消してしまわないため。
      過去の日を書いている最中も、今日のぶんで描き換えない */
   if(!S.dirty && !S.recDate) renderRecord(d.todayDiary);
+  gapCheck();
   $('loading').classList.add('hidden');
   if(!S.tabsReady){
     S.tabsReady=true;
@@ -1194,12 +1196,55 @@ function recHeadHtml(){
   }
   return h;
 }
+/* 体重・ウエストをしばらく書いていない人への一言カード（LINE送信なし・アプリの中だけ） */
+var GAP_DAYS = 7;
+function isoDiff(a,b){   /* b - a の日数 */
+  var pa=String(a).split('-'), pb=String(b).split('-');
+  var da=new Date(Number(pa[0]),Number(pa[1])-1,Number(pa[2]));
+  var db=new Date(Number(pb[0]),Number(pb[1])-1,Number(pb[2]));
+  return Math.round((db-da)/86400000);
+}
+function hasNum(v){ return v!=='' && v!=null && !isNaN(Number(v)); }
+function gapCheck(){
+  if(S.gapChecked) return;
+  S.gapChecked=true;
+  api('getLog',{limit:400}).then(function(d){
+    var days=(d&&d.days)||[];
+    if(!days.length){ S.gap=null; return; }
+    var first='', lastBody='';
+    days.forEach(function(x){
+      if(!x.date) return;
+      if(!first || x.date<first) first=x.date;
+      if((hasNum(x.weight)||hasNum(x.waist)) && (!lastBody || x.date>lastBody)) lastBody=x.date;
+    });
+    var today=S.today||todayLocal();
+    if(!first || isoDiff(first,today)<GAP_DAYS){ S.gap=null; }
+    else if(!lastBody){ S.gap={never:true,n:isoDiff(first,today)}; }
+    else {
+      var n=isoDiff(lastBody,today);
+      S.gap = (n>=GAP_DAYS) ? {never:false,n:n} : null;
+    }
+    var sl=$('gapSlot'); if(sl) sl.innerHTML=gapInner();
+  }).catch(function(){});
+}
+function gapInner(){
+  var g=S.gap; if(!g) return '';
+  var t=S.diaryToday||{};
+  if(hasNum(t.weight)||hasNum(t.waist)) return '';
+  var msg = g.never
+    ? '体重とウエストを、まだ一度も書いていないけれど、大丈夫ですか？'
+    : '体重とウエストを、'+g.n+'日書いていないけれど、大丈夫ですか？';
+  return '<div class="card gapcard"><h2>数字、書けていますか？</h2>'+
+    '<div class="ex-body">'+msg+'<br>'+
+    '無理はしなくて大丈夫です！朝、トイレのあとに、今日の数字だけでも書いてみましょう。'+
+    '測りにくい事情があれば、セッションで教えてくださいね</div></div>';
+}
 function renderRecord(diary){
   diary = diary || {};
   S.diary = diary;
   var part = currentPart();
 
-  var html = sessionCardHtml() + tipTabsHtml();
+  var html = sessionCardHtml() + '<div id="gapSlot">'+gapInner()+'</div>' + tipTabsHtml();
   /* 過去の日を書いているときは、朝・夜の切り替えを出さない（ぜんぶ出ているので） */
   if(!isPastRec()){
     html+='<div class="partsw">';
