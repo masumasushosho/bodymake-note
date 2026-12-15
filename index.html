@@ -138,11 +138,11 @@
     border-radius:14px;font-size:17px;font-weight:700;min-height:52px;cursor:pointer;
   }
   .tabs{display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);}
-  .tab{flex:1;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:2px;font-size:11px;color:var(--sub);cursor:pointer;background:none;border:none;
-    padding:0 2px;white-space:nowrap;}
-  .tab .ico{font-size:20px;line-height:1;}
-  .tab-ex{font-size:10px;letter-spacing:-.2px;}   /* 7文字ぶんなので少しだけ詰める */
+  .tab{flex:1 1 0;min-width:0;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:2px;font-size:10px;line-height:1.15;color:var(--sub);cursor:pointer;background:none;border:none;
+    padding:0 1px;white-space:nowrap;letter-spacing:-.3px;}
+  .tab .ico{font-size:19px;line-height:1;}
+  .tab-ex{font-size:10px;letter-spacing:-.3px;}   /* 7文字ぶんなので少しだけ詰める */
   /* EX の下に読みを小さく出す（原本のシート名「リフォームEx」に合わせた表記）。
      ruby は rt の幅に引っ張られて EX の前後に隙間ができるので、下へ重ねて出す */
   .exttl{padding-bottom:10px;}
@@ -644,8 +644,10 @@
   <div id="savebar" class="savebar"></div>
   <nav class="tabs">
     <button class="tab on" data-view="record"><span class="ico">✏️</span>今日の記録</button>
-    <button class="tab tab-ex" data-view="homework"><span class="ico">🏋️</span>リフォームEX</button>
+    <button class="tab tab-ex" data-view="homework"><span class="ico">🏋️</span>リフォーム<br>EX</button>
     <button class="tab" data-view="photo"><span class="ico">📷</span>姿勢写真</button>
+    <button class="tab" data-view="ses"><span class="ico">💬</span>オート<br>クライン</button>
+    <button class="tab" data-view="goal"><span class="ico">🎯</span>目標設定</button>
     <button class="tab" data-view="trend"><span class="ico">📈</span>推移</button>
     <button class="tab" data-view="work"><span class="ico">📒</span>ワーク</button>
   </nav>
@@ -668,7 +670,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261215b';
+var APP_VER = '20261215c';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null,
           recDate:'', diaryToday:null,   /* recDate が空なら今日のぶんを書いている */
           nextSession:null };           /* エルメの予約から来る次のセッション */
@@ -777,8 +779,9 @@ function showView(name){
   ['record','photo','karte','trend','homework','coach','work','ses'].forEach(function(v){
     $('view-'+v).classList.toggle('hidden', v!==name);
   });
+  var tabName = (name==='work' && S.goalMode) ? 'goal' : name;
   Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){
-    b.classList.toggle('on', b.dataset.view===name);
+    b.classList.toggle('on', b.dataset.view===tabName);
   });
   $('savebar').innerHTML='';
   if(name==='record') renderRecordSave();
@@ -929,7 +932,10 @@ function setupTabs(){
       if(v==='homework') loadHomework();
       if(v==='karte') loadKarte();
       if(v==='trend') loadTrend();
+      S.goalMode = (v==='goal');
       if(v==='work') loadWork();
+      if(v==='goal'){ openGoalTab(); return; }
+      if(v==='ses'){ if(S.acDirty) acSave(true); S.acNo = acDefaultNo(); renderAc(); }
       showView(v);
       rememberView(v);
     });
@@ -1007,12 +1013,14 @@ var COND_OPTS = [['1','絶不調'],['2','不調'],['3','普通'],['4','好調'],
 function tipTabsHtml(){
   try{ if(localStorage.getItem('bm_tip_tabs')==='1') return ''; }catch(e){}
   return '<div class="card tipcard" id="tipTabs">'+
-    '<b>画面の下に5つのタブがあります</b>'+
+    '<b>画面の下に7つのタブがあります</b>'+
     '<div class="tiprow"><span>✏️</span>今日の記録　体重とできたことを書く</div>'+
     '<div class="tiprow"><span>🏋️</span>リフォームEX　今日やるぶんが出てきます</div>'+
     '<div class="tiprow"><span>📷</span>姿勢写真　アプリから直接撮って送れます</div>'+
+    '<div class="tiprow"><span>💬</span>オートクライン　セッション前後の振り返り</div>'+
+    '<div class="tiprow"><span>🎯</span>目標設定　1年後の願いと、3ヶ月後の目標</div>'+
     '<div class="tiprow"><span>📈</span>推移　体重とサイズのグラフ</div>'+
-    '<div class="tiprow"><span>📒</span>ワーク　目標設定・ライフサークル・読書記録など</div>'+
+    '<div class="tiprow"><span>📒</span>ワーク　ライフサークル・読書記録など</div>'+
     '<button class="mini" id="btnTipClose" style="margin-top:8px;">わかりました</button>'+
     '</div>';
 }
@@ -1172,6 +1180,14 @@ function acSave(quiet){
     toast('保存できませんでした：'+String(e.message||e));
     throw e;
   });
+}
+/* タブから開いたとき、どの回を出すか。次のセッションがあればその回、なければ最後に書いた回の次 */
+function acDefaultNo(){
+  var x = S.nextSession;
+  if(x && x.no) return x.no;
+  var m = 0;
+  Object.keys(S.autoclin||{}).forEach(function(k){ if(acFilled(k) && Number(k) > m) m = Number(k); });
+  return m + 1;
 }
 function openAc(no){
   S.acNo = Number(no) || 1;
@@ -1669,21 +1685,21 @@ function circleFields(){
 
 var WORKS = [
  { key:'goal', ico:'🎯', name:'目標設定',
-   note:'WOOPの法則とSMARTゴールで、ワクワクする目標を決めます',
+   note:'いまの自分の言葉から、1年後の願い、3ヶ月後の目標まで、順番に決めていきます',
    fields:[
     {t:'note', text:
       'ワークの手順\n'+
       '　1. 今の時点の「人生のゴール」「ボディメイクの目的」「理想のカラダ」'+
       '「1年後の目標」「意気込み」を言葉にする\n'+
-      '　2. 言葉にした1年後の目標をWish（願望）に置いて、WOOPの法則に沿って進める\n'+
-      '　3. 次にSMARTゴールに沿って、3ヶ月後の目標を仮で決める\n'+
+      '　2. 言葉にした1年後の目標を「願い」に置いて、「目標設定2」の4つの欄を順に埋める\n'+
+      '　3. 最後に「目標設定3」の5つの確認をしながら、3ヶ月後の目標を仮で決める\n'+
       '\n'+
       '気をつけること\n'+
       '　・集中できる環境を整えてから取り組んでください\n'+
       '　・自分に蓋をせず、ありのままでワクワクしながら進めてください！\n'+
       '　・セッションではこの内容をもとに3ヶ月後の目標を決めて、'+
       '達成までの道すじを一緒に描きます'},
-    {t:'h', label:'いまの自分の言葉で'},
+    {t:'h', label:'目標設定1　いまの自分の言葉で'},
     {t:'ta', k:'life',  label:'人生のゴール',
      ex:'80歳になっても自分の足で歩いて、行きたいところに行けている'},
     {t:'ta', k:'why',   label:'ボディメイクの目的',
@@ -1695,51 +1711,53 @@ var WORKS = [
     {t:'ta', k:'kigai', label:'意気込み',
      ex:'途中で止まっても、やめずに戻ってくる'},
 
-    {t:'h', label:'WOOPの法則'},
+    {t:'h', label:'目標設定2　1年後の願いと、邪魔するものの越え方'},
     {t:'note', text:
-      'Wish（願望）　　1年後に達成できるとワクワクする目標を掲げる\n'+
-      'Outcome（成果）　達成すると自分に何のプラスがあるか、どんな理想が実現できるかを具体的に\n'+
-      'Obstacle（障害）　達成を邪魔するすべてのもの（習慣・気持ち・思い込み・過去の経験）\n'+
-      'Plan（計画）　　 その障害をどう乗り越えるか、障害ごとに書き出す'},
-    {t:'ta', k:'wish',  label:'1. Wish（願望）',
+      '1. 願い　　　　　1年後に達成できるとワクワクする目標を掲げる\n'+
+      '2. 手に入るもの　達成すると自分に何のプラスがあるか、どんな理想が実現できるかを具体的に\n'+
+      '3. 邪魔するもの　達成を邪魔するすべてのもの（習慣・気持ち・思い込み・過去の経験）\n'+
+      '4. 乗り越え方　　邪魔するものを、どう乗り越えるか。邪魔するものごとに書き出す'},
+    {t:'ta', k:'wish',  label:'1. 願い',
      ex:'1年後に、自分の体を自分でコントロールできるようになっていて、'+
         '好きな服を選ぶのが楽しい。今の自分では無理だと思うことでも大丈夫です！'},
-    {t:'ta', k:'out1',  label:'2. Outcome（成果）その1　達成したら何が手に入りますか',
+    {t:'ta', k:'out1',  label:'2. 手に入るもの その1　達成したら何が手に入りますか',
      ex:'自分に自信が持てて、周りの目を気にせず生きられる'},
-    {t:'ta', k:'out2',  label:'Outcome その2',
+    {t:'ta', k:'out2',  label:'手に入るもの その2',
      ex:'写真に写るのが嫌じゃなくなる'},
-    {t:'ta', k:'out3',  label:'Outcome その3',
+    {t:'ta', k:'out3',  label:'手に入るもの その3',
      ex:'家族に心配されなくなる'},
-    {t:'ta', k:'ob1',   label:'3. Obstacle（障害）その1　達成を邪魔するものは何ですか',
+    {t:'ta', k:'ob1',   label:'3. 邪魔するもの その1　達成を邪魔するものは何ですか',
      ex:'時間がない'},
-    {t:'ta', k:'ob2',   label:'Obstacle その2', ex:'飲み会がある'},
-    {t:'ta', k:'ob3',   label:'Obstacle その3', ex:'もう50代だから'},
-    {t:'ta', k:'ob4',   label:'Obstacle その4', ex:'太りやすい体質'},
-    {t:'ta', k:'ob5',   label:'Obstacle その5', ex:'過去に頑張ったけど変わらなかった'},
+    {t:'ta', k:'ob2',   label:'邪魔するもの その2', ex:'飲み会がある'},
+    {t:'ta', k:'ob3',   label:'邪魔するもの その3', ex:'もう50代だから'},
+    {t:'ta', k:'ob4',   label:'邪魔するもの その4', ex:'太りやすい体質'},
+    {t:'ta', k:'ob5',   label:'邪魔するもの その5', ex:'過去に頑張ったけど変わらなかった'},
     {t:'ta', k:'obx',   label:'その他にあれば'},
-    {t:'rows', k:'plan', label:'4. Plan（計画）　障害の番号と、考えられる対策',
-     cols:[{k:'no',label:'障害の番号'},{k:'how',label:'どうやって乗り越えるか'}],
+    {t:'rows', k:'plan', label:'4. 乗り越え方　邪魔するものの番号と、考えられる対策',
+     cols:[{k:'no',label:'邪魔するものの番号'},{k:'how',label:'どうやって乗り越えるか'}],
      exrow:{no:'1', how:'ダラダラ動画を見る時間を減らす。時短の運動を身につける。'+
                         '人と約束をする。プロのアドバイスをもらう'}},
 
-    {t:'h', label:'SMARTゴール'},
+    {t:'h', label:'目標設定3　3ヶ月後の目標を決める'},
     {t:'note', text:
-      'Specific（具体性）　誰に言っても分かる目標になっているか\n'+
+      '5つの確認\n'+
+      '\n'+
+      '1. 具体的か　誰に言っても分かる目標になっているか\n'+
       '　　❌ 夏までに痩せる　　⭕️ 7月18日までに、おなかがへこんで去年のパンツが入る\n'+
       '\n'+
-      'Measurable（測定可能）　数字で表されていて、できた・できなかったが分かるか\n'+
+      '2. 数字で測れるか　数字で表されていて、できた・できなかったが分かるか\n'+
       '　　❌ たくさん動いて食事を意識する　　⭕️ 週4日のリフォームEx、1日7000歩\n'+
       '\n'+
-      'Achievable（達成可能）　無理すぎず、簡単すぎないか\n'+
+      '3. ちょうどいい難しさか　無理すぎず、簡単すぎないか\n'+
       '　　❌ 1ヶ月でウエスト-20cm　　❌ 3ヶ月で-3cm（簡単すぎてダレる）　⭕️ 3ヶ月で-10cm\n'+
       '\n'+
-      'Relevant（関連性）　達成すると人生のゴールに近づくか。手段が目的になっていないか\n'+
+      '4. 人生のゴールにつながるか　達成すると人生のゴールに近づくか。手段が目的になっていないか\n'+
       '　　❌ 健康が大事なのに、2ヶ月すべて我慢の糖質制限で痩せる\n'+
       '　　⭕️ 食事を我慢せず、動ける体を作る習慣でおなかを変える\n'+
       '\n'+
-      'Time-bound（期限）　期限を決めているか。期間が長すぎないか\n'+
+      '5. 期限があるか　期限を決めているか。期間が長すぎないか\n'+
       '　　❌ 2年後の夏にはへこませる　　⭕️ 3ヶ月後の4月1日にウエスト80→70cm'},
-    {t:'ta', k:'smart', rows:5, label:'SMARTゴールに沿った3ヶ月後の目標',
+    {t:'ta', k:'smart', rows:5, label:'5つの確認に沿った3ヶ月後の目標',
      ex:'3ヶ月後の○月○日に、ウエスト○cm、週4日のリフォームExを続けられている状態'}
    ]},
 
@@ -1888,6 +1906,22 @@ function loadWork(){
   });
 }
 
+/* ---- 下のタブ「目標設定」。ワークの中身をそのまま使い、一覧は通さない ---- */
+function openGoalTab(){
+  S.goalMode = true;
+  showView('work');
+  rememberView('goal');
+  if(S.work){ openWork('goal'); return; }
+  $('view-work').innerHTML='<div class="card"><div class="muted">読み込んでいます…</div></div>';
+  api('getWork',{}).then(function(d){
+    S.work=(d&&d.work)||{};
+    openWork('goal');
+  }).catch(function(){
+    $('view-work').innerHTML='<div class="card"><div class="muted">'+
+      '開けませんでした。もう一度「目標設定」を押してみてください</div></div>';
+  });
+}
+
 /* ---- 入口（どのワークを書くか選ぶ） ---- */
 function renderWork(){
   S.workOpen=null;
@@ -1896,6 +1930,7 @@ function renderWork(){
         '痩せ体質完成ノートの、毎日ではないページです。'+
         '書きたいときに書いてください。全部やらなくて大丈夫です</div>';
   WORKS.forEach(function(w){
+    if(w.key==='goal') return;      /* 目標設定は下のタブへ移した */
     var v=S.work[w.key];
     var done = v && Object.keys(v).length ? '書いたことがあります' : 'まだ';
     h+='<button class="workcard" data-work="'+esc(w.key)+'">'+
@@ -1923,8 +1958,8 @@ function openWork(key){
   S.secOpen[key]=S.secOpen[key]||{};
 
   var h='<div class="card">'+
-        '<button class="mini" id="btnWorkBack">← ワークの一覧へ</button>'+
-        '<h2 style="margin-top:10px;">'+w.ico+' '+esc(w.name)+'</h2>'+
+        (S.goalMode ? '' : '<button class="mini" id="btnWorkBack">← ワークの一覧へ</button>')+
+        '<h2 style="margin-top:'+(S.goalMode?'0':'10px')+';">'+w.ico+' '+esc(w.name)+'</h2>'+
         '<div class="ex-body" style="margin-bottom:12px;">'+esc(w.note)+'</div>';
 
   var sec=-1, body='', first=true;
@@ -1955,7 +1990,7 @@ function openWork(key){
      '<span class="muted" id="workSaved"></span></div>';
   $('view-work').innerHTML=h;
   window.scrollTo(0,0);
-  $('btnWorkBack').addEventListener('click',function(){ renderWork(); });
+  if($('btnWorkBack')) $('btnWorkBack').addEventListener('click',function(){ renderWork(); });
   $('btnWorkSave').addEventListener('click',function(){ saveWork(key); });
 
   /* セクションの開閉 */
@@ -3184,7 +3219,6 @@ function exCard(x, today, done, no){
     x.photos.forEach(function(u,i){
       h+='<div class="shot"><img src="'+esc(thumb(u,300))+'" loading="lazy" decoding="async" alt="">'+
          '<span class="n">'+(i+1)+'</span>'+
-         (S.isCoach?'<button class="x" data-hwph="'+esc(x.id)+'" data-i="'+i+'">×</button>':'')+
          '</div>';
     });
     h+='</div>';
@@ -3252,20 +3286,6 @@ function bindDays(d, list, today){
     }).catch(function(){
       ab.disabled=false; ab.textContent='のこりも、できた';
       toast('記録できませんでした');
-    });
-  });
-  /* まっすーが自分の画面で見ているときだけ、写真を消すボタンが出る */
-  Array.prototype.forEach.call(document.querySelectorAll('#view-homework [data-hwph]'),function(b){
-    b.addEventListener('click',function(){
-      var id=b.dataset.hwph, i=Number(b.dataset.i);
-      if(!confirm(id+' の '+(i+1)+'枚目を消します。元に戻せません。よろしいですか？')) return;
-      b.disabled=true;
-      api('coachDelPhoto',{data:{exId:id, index:i}}).then(function(r){
-        (S.hw.items||[]).forEach(function(x){ if(x.id===id && x.photos) x.photos.splice(i,1); });
-        hwCacheWrite(S.hw);
-        toast('消しました。のこり '+r.left+'枚');
-        renderHomework(S.hw);
-      }).catch(function(e){ b.disabled=false; toast('消せませんでした：'+String(e.message||e)); });
     });
   });
 }
