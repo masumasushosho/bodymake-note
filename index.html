@@ -393,6 +393,19 @@
   .seswhen{font-size:19px;font-weight:700;color:var(--ink);margin-top:4px;}
   .sesno{font-size:12px;font-weight:600;color:var(--sub);}
   .sestip{margin-top:9px;font-size:13px;line-height:1.75;color:var(--sub);}
+  .sescard.soon{border-color:#a98ad8;box-shadow:0 0 0 3px #efe6fb;}
+  .sescard .mini{margin-top:10px;}
+  .acq{margin-bottom:14px;}
+  .acq label{display:block;font-size:14px;font-weight:700;margin-bottom:3px;}
+  .acq .acex{font-size:12px;color:#888;line-height:1.6;margin-bottom:5px;}
+  .accomment{font-size:15px;line-height:1.8;white-space:pre-wrap;background:#fbf7ff;
+             border:1px solid #e3d6f3;border-radius:10px;padding:10px;}
+  .acsel{font-size:15px;padding:7px 10px;border-radius:9px;border:1px solid var(--accent);background:#fff;}
+  .acrow{border-top:1px solid var(--line);padding:10px 0;}
+  .acrow:first-of-type{border-top:none;}
+  .acrown{font-weight:700;font-size:14px;color:#7a5bb5;margin-bottom:4px;}
+  .acrow textarea{width:100%;box-sizing:border-box;font-size:14px;line-height:1.7;padding:8px;
+                  border:1px solid var(--line);border-radius:8px;}
 
   /* --- 書く日の切り替え --- */
   .recdate{float:right;font-weight:600;}
@@ -622,6 +635,7 @@
 
   <!-- 画面5：ワーク（任意ページ） -->
   <section id="view-work" class="view hidden"></section>
+  <section id="view-ses" class="view hidden"></section>
 </main>
 
 <!-- 下部固定：保存ボタン（画面ごとに出し分け）＋タブ -->
@@ -653,7 +667,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261208a';
+var APP_VER = '20261215a';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null,
           recDate:'', diaryToday:null,   /* recDate が空なら今日のぶんを書いている */
           nextSession:null };           /* エルメの予約から来る次のセッション */
@@ -759,7 +773,7 @@ function lastView(){
 }
 function showView(name){
   S.view = name;
-  ['record','photo','karte','trend','homework','coach','work'].forEach(function(v){
+  ['record','photo','karte','trend','homework','coach','work','ses'].forEach(function(v){
     $('view-'+v).classList.toggle('hidden', v!==name);
   });
   Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){
@@ -769,6 +783,7 @@ function showView(name){
   if(name==='record') renderRecordSave();
   if(name==='karte') renderKarteSave();
   if(name==='photo') renderPhotoSave();
+  if(name==='ses') renderAcSave();
   window.scrollTo(0,0);
 }
 
@@ -822,6 +837,7 @@ function applyBoot(d){
   $('hello').textContent = S.name ? (S.name+' さん') : 'ようこそ';
   S.diaryToday = d.todayDiary || {};
   S.nextSession = d.nextSession || null;
+  S.autoclin = d.autoclin || {};   /* セッションの振り返り（回ごと） */
   /* 打ちはじめていたら書き換えない。数字を消してしまわないため。
      過去の日を書いている最中も、今日のぶんで描き換えない */
   if(!S.dirty && !S.recDate) renderRecord(d.todayDiary);
@@ -1017,22 +1033,153 @@ function daysUntil(iso){
    日が近づいたら、先に書き出しておくよう声をかける */
 function sessionCardHtml(){
   var x = S.nextSession;
-  if(!x || !x.when) return '';
+  if(!x) return '';
+  var h = '';
+  /* セッションのあと：直近のセッションが今日かきのうで、事後がまだ空のとき */
+  if(x.last && x.last.when && x.last.no){
+    var ld = String(x.last.when).slice(0,10), ago = daysUntil(ld);
+    if(ago !== null && ago <= 0 && ago >= -1){
+      var lr = acRec(x.last.no);
+      var doneA = !!(lr.learn || lr.next || lr.will);
+      h += '<div class="card sescard'+(doneA?'':' soon')+'"><div class="seshead">'+
+           (ago===0?'今日':'きのう')+'のセッション（'+x.last.no+'回目）おつかれさまでした</div>'+
+           '<div class="sestip">'+(doneA ?
+             '振り返りを書いてあります。あとから直すこともできます' :
+             '気づき・学び・ネクストアクション・意気込みを、当日中に書き出しておくと、学びが定着します')+'</div>'+
+           '<button class="mini fill" data-acopen="'+x.last.no+'">'+
+           (doneA?'振り返りを見直す':'セッションの振り返りを書く')+'</button></div>';
+    }
+  }
+  if(!x.when) return h;
   var day = String(x.when).slice(0,10), hm = String(x.when).slice(11,16);
   var left = daysUntil(day);
-  if(left === null || left < 0) return '';
+  if(left === null || left < 0) return h;
   var head = (left===0) ? '今日はセッションの日です' :
              (left===1) ? 'あしたはセッションです' :
              ('次のセッションまで あと'+left+'日');
-  var h = '<div class="card sescard"><div class="seshead">'+esc(head)+'</div>'+
-          '<div class="seswhen">'+esc(mmdd(day))+(hm?('　'+esc(hm)):'')+
-          (x.no?('　<span class="sesno">'+x.no+'回目</span>'):'')+'</div>';
+  var pr = x.no ? acRec(x.no) : {};
+  var doneP = !!(pr.goal || pr.pre);
+  h += '<div class="card sescard'+((left<=1 && !doneP)?' soon':'')+'"><div class="seshead">'+esc(head)+'</div>'+
+       '<div class="seswhen">'+esc(mmdd(day))+(hm?('　'+esc(hm)):'')+
+       (x.no?('　<span class="sesno">'+x.no+'回目</span>'):'')+'</div>';
   if(left <= 3){
-    h += '<div class="sestip">聞きたいこと、うまくいったこと、しんどかったことを、'+
-         '先に書き出しておくと、当日のセッションがぐっと深くなります</div>';
+    h += '<div class="sestip">'+(left===1 ?
+         '前の日のうちに、聞きたいこと・うまくいったこと・しんどかったことを書き出しておきましょう。'+
+         '書き出しは、セッション開始の30分前までに！' : left===0 ?
+         '聞きたいこと・うまくいったこと・しんどかったことを、セッション開始の30分前までに書き出しておきましょう！' :
+         '聞きたいこと、うまくいったこと、しんどかったことを、'+
+         '先に書き出しておくと、当日のセッションがぐっと深くなります')+'</div>';
+    if(x.no){
+      h += '<button class="mini fill" data-acopen="'+x.no+'">'+
+           (doneP?'セッション前の書き出しを見直す':'セッション前の振り返りを書く')+'</button>';
+    }
   }
   return h + '</div>';
 }
+/* ================= セッションの振り返り =================
+ * 元ノートの「セッション振り返りシート」。1回ごとに、前と後で書く。
+ *   前：目的・目標の確認／事前アウトプット（セッション開始30分前まで）
+ *   後：気づき・学び／ネクストアクション／意気込み（当日中）
+ * まっすーのコメントは、コーチ画面から書く。ここでは読むだけ */
+var AC_FIELDS = [
+  {k:'goal',  part:'pre',  label:'いまの目的・目標の確認',
+   ex:'いまの目的・目標は何ですか？ 変わっていたら、ここで更新します', rows:3},
+  {k:'pre',   part:'pre',  label:'事前アウトプット',
+   ex:'聞きたいこと・うまくいったこと・しんどかったこと', rows:7},
+  {k:'learn', part:'post', label:'気づき・学び',
+   ex:'セッションを終えて、気づいたこと・学んだこと', rows:6},
+  {k:'next',  part:'post', label:'ネクストアクション',
+   ex:'これから具体的にやること', rows:4},
+  {k:'will',  part:'post', label:'意気込み',
+   ex:'次のセッションまでの意気込み', rows:3}
+];
+function acRec(no){ return (S.autoclin||{})[String(no)] || {}; }
+function acFilled(no){
+  var r = acRec(no);
+  return !!(r.goal || r.pre || r.learn || r.next || r.will);
+}
+function acMax(){
+  var m = 12, x = S.nextSession;
+  if(x && x.no > m) m = x.no;
+  Object.keys(S.autoclin||{}).forEach(function(k){ if(Number(k) > m) m = Number(k); });
+  return m;
+}
+function acFieldHtml(f, r){
+  return '<div class="acq"><label for="ac-'+f.k+'">'+esc(f.label)+'</label>'+
+         '<div class="acex">'+esc(f.ex)+'</div>'+
+         '<textarea id="ac-'+f.k+'" class="workta" rows="'+f.rows+'">'+esc(r[f.k]||'')+'</textarea></div>';
+}
+function renderAc(){
+  var no = S.acNo || 1, r = acRec(no);
+  var opts = '';
+  for(var i=1;i<=acMax();i++){
+    opts += '<option value="'+i+'"'+(i===no?' selected':'')+'>'+i+'回目'+(acFilled(i)?'　✓':'')+'</option>';
+  }
+  var h = '<div class="card"><div class="hw-head"><span class="hw-set">セッションの振り返り</span></div>'+
+          '<div class="pick"><button class="mini" id="btnAcBack">← 記録にもどる</button>'+
+          '<select id="acNo" class="acsel">'+opts+'</select></div>'+
+          '<div class="sestip">セッション前の書き出しは、開始の30分前までに。'+
+          'セッション後は、当日中になるべく早く。言葉にすることで、セッションの価値がぐっと上がります</div></div>';
+  h += '<div class="card"><h2>セッション前</h2>';
+  AC_FIELDS.forEach(function(f){ if(f.part==='pre') h += acFieldHtml(f, r); });
+  h += '</div><div class="card"><h2>セッション後</h2>';
+  AC_FIELDS.forEach(function(f){ if(f.part==='post') h += acFieldHtml(f, r); });
+  h += '</div>';
+  if(r.comment){
+    h += '<div class="card"><h2>まっすーからのコメント</h2><div class="accomment">'+esc(r.comment)+'</div></div>';
+  }
+  $('view-ses').innerHTML = h;
+  S.acDirty = false;
+  $('btnAcBack').addEventListener('click', function(){
+    if(S.acDirty){ acSave(true).then(function(){ showView('record'); }); }
+    else showView('record');
+  });
+  $('acNo').addEventListener('change', function(){
+    var next = Number($('acNo').value) || 1;
+    var go = function(){ S.acNo = next; renderAc(); window.scrollTo(0,0); };
+    if(S.acDirty) acSave(true).then(go); else go();
+  });
+  Array.prototype.forEach.call($('view-ses').querySelectorAll('textarea'), function(t){
+    t.addEventListener('input', function(){ S.acDirty = true; });
+  });
+}
+function renderAcSave(){
+  $('savebar').innerHTML = '<button class="btn-save" id="btnAcSave">保存する</button>';
+  $('btnAcSave').addEventListener('click', function(){ acSave(false); });
+}
+function acSave(quiet){
+  var no = S.acNo || 1, f = {};
+  AC_FIELDS.forEach(function(x){
+    var el = $('ac-'+x.k);
+    if(el) f[x.k] = el.value;
+  });
+  var btn = $('btnAcSave');
+  if(btn){ btn.disabled = true; btn.textContent = '保存中…'; }
+  return api('saveAutoclin', {data:{no:no, fields:f, date:todayLocal()}}).then(function(res){
+    S.autoclin = S.autoclin || {};
+    var cur = S.autoclin[String(no)] || {};
+    AC_FIELDS.forEach(function(x){ cur[x.k] = f[x.k]; });
+    S.autoclin[String(no)] = cur;
+    S.acDirty = false;
+    if(btn){ btn.disabled = false; btn.textContent = '保存する'; }
+    toast('保存しました');
+    if(!S.dirty && !S.recDate) renderRecord(S.diaryToday);   /* 記録のカードも更新 */
+    return res;
+  }).catch(function(e){
+    if(btn){ btn.disabled = false; btn.textContent = '保存する'; }
+    toast('保存できませんでした：'+String(e.message||e));
+    throw e;
+  });
+}
+function openAc(no){
+  S.acNo = Number(no) || 1;
+  renderAc();
+  showView('ses');
+}
+document.addEventListener('click', function(e){
+  var b = e.target && e.target.closest ? e.target.closest('[data-acopen]') : null;
+  if(b) openAc(b.getAttribute('data-acopen'));
+});
 /* 記録の見出し。日付を押すと別の日に切り替わる */
 function recHeadHtml(){
   var d = recDate(), past = isPastRec();
@@ -3460,6 +3607,48 @@ function dtStatHtml(days){
   if(!any) return '';
   return '<div class="card"><h2>いまの数字</h2><div class="dtrow">'+cells+'</div></div>';
 }
+/* 受講生が書いたセッションの振り返りを、そのまま出す。まっすーのコメントだけ、ここから書ける */
+function coachAcHtml(ac){
+  var nos = Object.keys(ac||{}).map(Number).filter(function(n){ return n>0; })
+              .sort(function(a,b){ return b-a; });   /* 新しい回から */
+  var h = '<div class="card"><h2>セッションの振り返り</h2>';
+  var any = 0;
+  nos.forEach(function(n){
+    var r = ac[String(n)] || {};
+    var rows = [['goal','目的・目標'],['pre','事前'],['learn','気づき・学び'],['next','ネクスト'],['will','意気込み']];
+    var body = '';
+    rows.forEach(function(k){
+      if(r[k[0]]) body += '<div class="logrow"><span class="logk">'+esc(k[1])+'</span>'+
+                          '<span class="logv">'+esc(r[k[0]])+'</span></div>';
+    });
+    if(!body && !r.comment) return;
+    any++;
+    h += '<div class="acrow"><div class="acrown">'+n+'回目'+(r.date?'　<span class="muted">'+esc(mmdd(r.date))+'</span>':'')+'</div>'+
+         (body || '<div class="empty">本人の書き込みはまだありません</div>')+
+         '<div class="logrow"><span class="logk">まっすー</span>'+
+         '<span class="logv"><textarea class="accm" data-no="'+n+'" rows="3" placeholder="この回へのコメントを書く">'+
+         esc(r.comment||'')+'</textarea>'+
+         '<button class="mini accsave" data-no="'+n+'">コメントを保存</button></span></div></div>';
+  });
+  if(!any) h += '<div class="empty">まだ書かれていません</div>';
+  return h + '</div>';
+}
+function bindCoachAc(lineId){
+  Array.prototype.forEach.call(document.querySelectorAll('.accsave'), function(btn){
+    btn.addEventListener('click', function(){
+      var no = Number(btn.getAttribute('data-no'));
+      var ta = document.querySelector('.accm[data-no="'+no+'"]');
+      if(!ta) return;
+      btn.disabled = true; btn.textContent = '保存中…';
+      api('coachAutoclinComment', {data:{lineId:lineId, no:no, comment:ta.value}}).then(function(){
+        btn.disabled = false; btn.textContent = 'コメントを保存'; toast('保存しました');
+      }).catch(function(e){
+        btn.disabled = false; btn.textContent = 'コメントを保存';
+        toast('保存できませんでした：'+String(e.message||e));
+      });
+    });
+  });
+}
 function renderStuDetail(){
   var d=S.target, c=S.coach;
   var me=(c.students.filter(function(s){return s.lineId===d.lineId;})[0]||{});
@@ -3485,6 +3674,7 @@ function renderStuDetail(){
       return;
     }
     h+=dtStatHtml(days);
+    h+=coachAcHtml(p.autoclin||{});
     if(weeks.length){
       h+='<div class="card"><h2>週ごとの平均</h2><table><thead><tr>'+
          '<th>週</th><th>体重</th><th>ウエスト</th><th>歩数</th><th>体調</th></tr></thead><tbody>';
@@ -3534,6 +3724,7 @@ function renderStuDetail(){
     $('view-coach').innerHTML=h;
     $('btnDtBack').addEventListener('click', renderAssign);
     $('btnDtPhoto').addEventListener('click', function(){ renderStuPhotos(0); });
+    bindCoachAc(d.lineId);
     window.scrollTo(0,0);
   }).catch(function(e){
     $('view-coach').innerHTML='<div class="card"><div class="empty">読み込めませんでした<br>'+
