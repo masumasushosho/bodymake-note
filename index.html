@@ -343,6 +343,28 @@
   .watchfoot span{font-size:11px;color:#8399b5;}
   .watchfoot .mini{white-space:nowrap;}
   /* --- コーチが見る姿勢写真 --- */
+  /* 原本のシート(④9パターン分析)と同じ並び：ポーズが縦、撮影回が横、右と左がペア */
+  .pgsize{display:inline-flex;gap:4px;align-items:center;font-size:12px;color:var(--sub);}
+  .pgsize button.on{background:var(--accent);color:#fff;}
+  .pgwrap{overflow-x:auto;padding-bottom:8px;--tw:200px;}
+  .pgrow{display:grid;grid-template-columns:96px repeat(var(--nr,3),max-content);gap:14px;
+         align-items:start;margin-bottom:16px;}
+  .pghead{position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0;margin-bottom:8px;}
+  .pgname{font-size:13px;font-weight:700;color:var(--ink);line-height:1.4;}
+  .pgname .pno{color:var(--sub);margin-right:4px;}
+  .pgrd{font-size:14px;font-weight:700;color:var(--ink);min-width:calc(var(--tw)*2 + 6px);}
+  .pgrd small{display:block;font-weight:400;font-size:12px;color:var(--sub);}
+  .pgrd.cur{color:var(--accent);}
+  .pgpair{display:flex;gap:6px;}
+  .pgt{position:relative;width:var(--tw);aspect-ratio:3/4;border-radius:8px;overflow:hidden;
+       background:#f3f7fb;cursor:pointer;flex:none;}
+  .pgt img{width:100%;height:100%;object-fit:contain;display:block;}
+  .pgt.none{display:flex;align-items:center;justify-content:center;
+            border:1px dashed #d8e2ed;cursor:default;}
+  .pgt.none em{font-style:normal;font-size:12px;color:#9fb0c4;}
+  .pgt.ghost{visibility:hidden;}
+  .pgdir{position:absolute;left:4px;top:4px;background:rgba(255,255,255,.9);
+         border-radius:6px;padding:1px 6px;font-size:12px;color:#52657d;}
   .cphwrap{display:flex;flex-wrap:wrap;gap:10px;}
   .cphgrp{background:#fff;border:1px solid #ecf1f7;border-radius:12px;padding:8px 9px;}
   .cphname{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:6px;
@@ -670,7 +692,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261215c';
+var APP_VER = '20261215d';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null,
           recDate:'', diaryToday:null,   /* recDate が空なら今日のぶんを書いている */
           nextSession:null };           /* エルメの予約から来る次のセッション */
@@ -3806,8 +3828,20 @@ function renderStuPhotos(round){
   var me=(c.students.filter(function(s){return s.lineId===d.lineId;})[0]||{});
   document.body.classList.add('wide');
   $('view-coach').innerHTML='<div class="card"><div class="empty">写真を集めています…</div></div>';
-  api('coachPhotos',{data:{lineId:d.lineId, round:round||0}}).then(function(p){
-    S.photoView=p;
+  var getP=function(r){ return api('coachPhotos',{data:{lineId:d.lineId, round:r||0}}); };
+  getP(round||0).then(function(p){
+    /* 今回の前の2回ぶんも一緒に取る（左から 前々回・前回・今回） */
+    var prev=(p.rounds||[]).map(function(x){return x.round;})
+      .filter(function(r){return r<p.round;}).sort(function(x,y){return y-x;}).slice(0,2);
+    return Promise.all(prev.map(function(r){ return getP(r).catch(function(){return null;}); }))
+      .then(function(olds){
+        var list=olds.filter(Boolean).reverse(); list.push(p);
+        return {p:p, list:list};
+      });
+  }).then(function(r){
+    var p=r.p, list=r.list;
+    S.photoView=p; S.photoViews={};
+    list.forEach(function(x){ S.photoViews[x.round]=x; });
     var h='<div class="card"><div class="hw-head">'+
           '<span class="hw-set">'+esc(me.name||p.name||'')+' さん　姿勢写真</span>'+
           '<span class="hw-given">'+p.count+' / '+p.total+' 枚</span></div>'+
@@ -3820,6 +3854,10 @@ function renderStuPhotos(round){
       });
       h+='</select>';
     }
+    h+='<span class="pgsize">大きさ '+
+       '<button class="mini" data-tw="200">標準</button>'+
+       '<button class="mini" data-tw="270">大</button>'+
+       '<button class="mini" data-tw="340">特大</button></span>';
     if(p.folder){
       h+='<a class="mini" href="'+esc(p.folder)+'" target="_blank" rel="noopener">ドライブで開く</a>';
     }
@@ -3830,34 +3868,67 @@ function renderStuPhotos(round){
       $('btnPhBack').addEventListener('click', renderAssign);
       return;
     }
-    h+='<div class="cphwrap">';
+    /* ポーズの並びは今回のスロット表を基準にする */
     var groups=[], byName={};
     (p.slots||[]).forEach(function(x){
       var k=x.group||x.pose;
       if(!byName[k]){ byName[k]={name:k, items:[]}; groups.push(byName[k]); }
       byName[k].items.push(x);
     });
-    groups.forEach(function(g,gi){
-      h+='<div class="cphgrp"><div class="cphname"><span class="pno">'+(gi+1)+'</span>'+
-         esc(g.name)+'</div><div class="cphpair">';
-      g.items.forEach(function(x){
-        if(x.img){
-          h+='<div class="cph" data-phno="'+x.no+'">'+
-             '<img src="'+x.img+'" loading="lazy" decoding="async" alt="">'+
-             '<span class="cphdir">'+esc(x.dir)+'</span></div>';
-        } else {
-          h+='<div class="cph none"><span class="cphdir">'+esc(x.dir)+'</span><em>まだ</em></div>';
-        }
-      });
-      h+='</div></div>';
+    var rlabel=function(x){
+      var rr=(p.rounds||[]).filter(function(y){return y.round===x.round;})[0]||{};
+      return rr.label||(x.round+'回目');
+    };
+    h+='<div class="card"><div class="pgwrap" id="pgwrap" style="--nr:'+list.length+';">';
+    h+='<div class="pgrow pghead"><div></div>';
+    list.forEach(function(x){
+      var cur=(x.round===p.round);
+      var dt='';
+      var dd=(x.slots||[]).filter(function(s){return s.date;})[0];
+      if(dd) dt='<small>'+esc(dd.date)+'</small>';
+      h+='<div class="pgrd'+(cur?' cur':'')+'">'+esc(rlabel(x))+(cur?'（今回）':'')+dt+'</div>';
     });
     h+='</div>';
+    groups.forEach(function(g,gi){
+      h+='<div class="pgrow"><div class="pgname"><span class="pno">'+(gi+1)+'</span>'+esc(g.name)+'</div>';
+      list.forEach(function(x){
+        var its=(x.slots||[]).filter(function(s){return (s.group||s.pose)===g.name;});
+        h+='<div class="pgpair">';
+        g.items.forEach(function(gi2){
+          var s=its.filter(function(y){return y.no===gi2.no;})[0];
+          if(s && s.img){
+            h+='<div class="pgt" data-phno="'+s.no+'" data-phr="'+x.round+'">'+
+               '<img src="'+s.img+'" loading="lazy" decoding="async" alt="">'+
+               '<span class="pgdir">'+esc(gi2.dir)+'</span></div>';
+          } else {
+            h+='<div class="pgt none"><span class="pgdir">'+esc(gi2.dir)+'</span><em>まだ</em></div>';
+          }
+        });
+        if(g.items.length===1) h+='<div class="pgt ghost"></div>';
+        h+='</div>';
+      });
+      h+='</div>';
+    });
+    h+='</div></div>';
     $('view-coach').innerHTML=h;
     $('btnPhBack').addEventListener('click', renderAssign);
     var sel=$('phRound');
     if(sel) sel.addEventListener('change',function(){ renderStuPhotos(Number(this.value)); });
+    var wrap=$('pgwrap');
+    var setTw=function(v){
+      try{ localStorage.setItem('pgTw',String(v)); }catch(e){}
+      wrap.style.setProperty('--tw', v+'px');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-tw]'),function(b){
+        b.classList.toggle('on', Number(b.dataset.tw)===Number(v));
+      });
+    };
+    var saved=200; try{ saved=Number(localStorage.getItem('pgTw'))||200; }catch(e){}
+    setTw(saved);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tw]'),function(b){
+      b.addEventListener('click',function(){ setTw(Number(b.dataset.tw)); });
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-phno]'),function(b){
-      b.addEventListener('click',function(){ openPhotoBig(Number(b.dataset.phno)); });
+      b.addEventListener('click',function(){ openPhotoBig(Number(b.dataset.phno), Number(b.dataset.phr)); });
     });
     window.scrollTo(0,0);
   }).catch(function(e){
@@ -3867,8 +3938,8 @@ function renderStuPhotos(round){
     var b2=$('btnPhBack2'); if(b2) b2.addEventListener('click', renderAssign);
   });
 }
-function openPhotoBig(no){
-  var p=S.photoView||{};
+function openPhotoBig(no, round){
+  var p=(S.photoViews&&S.photoViews[round])||S.photoView||{};
   var x=(p.slots||[]).filter(function(y){ return y.no===no; })[0]||{};
   var ov=document.createElement('div');
   ov.className='phov';
