@@ -699,7 +699,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261216c';
+var APP_VER = '20261216d';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null,
           recDate:'', diaryToday:null,   /* recDate が空なら今日のぶんを書いている */
           nextSession:null };           /* エルメの予約から来る次のセッション */
@@ -850,7 +850,8 @@ function bootCacheWrite(d){
   try{
     localStorage.setItem(BOOT_KEY, JSON.stringify({
       name:d.name, isCoach:!!d.isCoach, today:d.today, hasKarte:!!d.hasKarte,
-      shootDates:d.shootDates||[], todayDiary:d.todayDiary||null, homework:d.homework||null
+      shootDates:d.shootDates||[], todayDiary:d.todayDiary||null, homework:d.homework||null,
+      nextSession:d.nextSession||null, yesterdayPlan:d.yesterdayPlan||null
     }));
   }catch(e){}
 }
@@ -1254,8 +1255,19 @@ function hasNum(v){ return v!=='' && v!=null && !isNaN(Number(v)); }
 var GAP_SKIP = /^(のりえ|あい|ひろみ)(さん)?([＠@].*)?$/;
 function gapCheck(){
   if(S.gapChecked) return;
+  if(!S.idToken) return;      /* 前回の控えで先に描くとき（まだ本人確認前）は、通信しない */
   S.gapChecked=true;
   if(GAP_SKIP.test(String(S.name||'').replace(/\s/g,''))){ S.gap=null; return; }
+  /* 1日に1回だけ調べる（毎回の読み込みを軽くするため）。今日の数字は gapInner が見る */
+  var gk='bm_gap_'+(S.today||todayLocal())+'_'+(S.name||'');
+  try{
+    var gc=localStorage.getItem(gk);
+    if(gc){
+      S.gap = JSON.parse(gc).gap || null;
+      var sl0=$('gapSlot'); if(sl0) sl0.innerHTML=gapInner();
+      return;
+    }
+  }catch(e){}
   api('getLog',{limit:400}).then(function(d){
     var days=(d&&d.days)||[];
     if(!days.length){ S.gap=null; return; }
@@ -1272,8 +1284,9 @@ function gapCheck(){
       var n=isoDiff(lastBody,today);
       S.gap = (n>=GAP_DAYS) ? {never:false,n:n} : null;
     }
+    try{ localStorage.setItem(gk, JSON.stringify({gap:S.gap})); }catch(e){}
     var sl=$('gapSlot'); if(sl) sl.innerHTML=gapInner();
-  }).catch(function(){});
+  }).catch(function(){ S.gapChecked=false; });
 }
 function gapInner(){
   var g=S.gap; if(!g) return '';
