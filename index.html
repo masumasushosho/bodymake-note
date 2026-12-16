@@ -346,7 +346,14 @@
   /* 原本のシート(④9パターン分析)と同じ並び：ポーズが縦、撮影回が横、右と左がペア */
   .pgsize{display:inline-flex;gap:4px;align-items:center;font-size:12px;color:var(--sub);}
   .pgsize button.on{background:var(--accent);color:#fff;}
-  .pgwrap{overflow-x:auto;padding-bottom:8px;--tw:200px;}
+  .pgwrap{overflow-x:auto;padding-bottom:8px;--tw:200px;cursor:grab;-webkit-overflow-scrolling:touch;}
+  .pgwrap.drag{cursor:grabbing;user-select:none;}
+  .pgwrap.drag .pgt{pointer-events:none;}
+  .pgwrap img{-webkit-user-drag:none;user-select:none;}
+  .pgrow{min-width:max-content;}
+  .pgrow>.pgname,.pghead>div:first-child{position:sticky;left:0;z-index:2;background:#fff;align-self:stretch;box-shadow:8px 0 0 #fff;}
+  .pghead>div:first-child{background:var(--bg);box-shadow:8px 0 0 var(--bg);}
+  .pghint{font-size:12px;color:var(--sub);margin:0 0 6px;}
   .pgrow{display:grid;grid-template-columns:96px repeat(var(--nr,3),max-content);gap:14px;
          align-items:start;margin-bottom:16px;}
   .pghead{position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0;margin-bottom:8px;}
@@ -692,7 +699,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261215d';
+var APP_VER = '20261216a';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null,
           recDate:'', diaryToday:null,   /* recDate が空なら今日のぶんを書いている */
           nextSession:null };           /* エルメの予約から来る次のセッション */
@@ -3830,12 +3837,13 @@ function renderStuPhotos(round){
   $('view-coach').innerHTML='<div class="card"><div class="empty">写真を集めています…</div></div>';
   var getP=function(r){ return api('coachPhotos',{data:{lineId:d.lineId, round:r||0}}); };
   getP(round||0).then(function(p){
-    /* 今回の前の2回ぶんも一緒に取る（左から 前々回・前回・今回） */
-    var prev=(p.rounds||[]).map(function(x){return x.round;})
-      .filter(function(r){return r<p.round;}).sort(function(x,y){return y-x;}).slice(0,2);
-    return Promise.all(prev.map(function(r){ return getP(r).catch(function(){return null;}); }))
+    /* 全部の回を取る（左から 1回目 → 最新。原本ノートと同じ並び。横にドラッグして見る） */
+    var others=(p.rounds||[]).map(function(x){return x.round;})
+      .filter(function(r){return r!==p.round;});
+    return Promise.all(others.map(function(r){ return getP(r).catch(function(){return null;}); }))
       .then(function(olds){
-        var list=olds.filter(Boolean).reverse(); list.push(p);
+        var list=olds.filter(Boolean); list.push(p);
+        list.sort(function(a,b){return a.round-b.round;});
         return {p:p, list:list};
       });
   }).then(function(r){
@@ -3879,7 +3887,7 @@ function renderStuPhotos(round){
       var rr=(p.rounds||[]).filter(function(y){return y.round===x.round;})[0]||{};
       return rr.label||(x.round+'回目');
     };
-    h+='<div class="card"><div class="pgwrap" id="pgwrap" style="--nr:'+list.length+';">';
+    h+='<div class="card"><div class="pghint">横にドラッグすると、1回目から最新まで見られます</div><div class="pgwrap" id="pgwrap" style="--nr:'+list.length+';">';
     h+='<div class="pgrow pghead"><div></div>';
     list.forEach(function(x){
       var cur=(x.round===p.round);
@@ -3930,6 +3938,27 @@ function renderStuPhotos(round){
     Array.prototype.forEach.call(document.querySelectorAll('[data-phno]'),function(b){
       b.addEventListener('click',function(){ openPhotoBig(Number(b.dataset.phno), Number(b.dataset.phr)); });
     });
+    /* マウスのドラッグで横に動かす（タッチはふつうのスクロール） */
+    var dr=null;
+    wrap.addEventListener('pointerdown',function(ev){
+      if(ev.pointerType!=='mouse'||ev.button!==0) return;
+      dr={x:ev.clientX,left:wrap.scrollLeft,moved:false};
+    });
+    window.addEventListener('pointermove',function(ev){
+      if(!dr) return;
+      var dx=ev.clientX-dr.x;
+      if(!dr.moved && Math.abs(dx)>5){ dr.moved=true; wrap.classList.add('drag'); }
+      if(dr.moved) wrap.scrollLeft=dr.left-dx;
+    });
+    window.addEventListener('pointerup',function(){
+      if(!dr) return;
+      var moved=dr.moved; dr=null;
+      wrap.classList.remove('drag');
+      if(moved) wrap.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();},{capture:true,once:true});
+    });
+    /* 開いた回が見える位置へ（最新なら右端） */
+    var curEl=wrap.querySelector('.pghead .pgrd.cur');
+    if(curEl) wrap.scrollLeft=Math.max(0,curEl.offsetLeft-110);
     window.scrollTo(0,0);
   }).catch(function(e){
     $('view-coach').innerHTML='<div class="card"><div class="empty">見られませんでした：'+
