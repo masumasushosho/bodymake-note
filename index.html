@@ -699,7 +699,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261216b';
+var APP_VER = '20261216c';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null,
           recDate:'', diaryToday:null,   /* recDate が空なら今日のぶんを書いている */
           nextSession:null };           /* エルメの予約から来る次のセッション */
@@ -1250,9 +1250,12 @@ function isoDiff(a,b){   /* b - a の日数 */
   return Math.round((db-da)/86400000);
 }
 function hasNum(v){ return v!=='' && v!=null && !isNaN(Number(v)); }
+/* 体重・ウエストを書かなくてよい人（ゴルフ目的など）には、一言カードを出さない */
+var GAP_SKIP = /^(のりえ|あい|ひろみ)(さん)?([＠@].*)?$/;
 function gapCheck(){
   if(S.gapChecked) return;
   S.gapChecked=true;
+  if(GAP_SKIP.test(String(S.name||'').replace(/\s/g,''))){ S.gap=null; return; }
   api('getLog',{limit:400}).then(function(d){
     var days=(d&&d.days)||[];
     if(!days.length){ S.gap=null; return; }
