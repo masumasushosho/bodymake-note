@@ -314,6 +314,69 @@
   .workcell label{display:block;font-size:11px;color:#888;margin-bottom:2px;}
   .workcell input{width:100%;font-size:15px;padding:7px;border:1px solid var(--line);
           border-radius:8px;box-sizing:border-box;}
+  /* ===== 目標設定（3ステップ）。読みやすさと、書き始めやすさを優先 ===== */
+  .gw-head{background:linear-gradient(135deg,#fff4ec 0%,#fdeaf1 100%);border:1px solid #f6d4de;
+           border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+  .gw-head h2{margin:0 0 6px;font-size:20px;color:#243b5a;}
+  .gw-lead{font-size:14.5px;line-height:1.75;color:#4a5f7a;}
+  .gw-bar{height:10px;border-radius:6px;background:#fff;border:1px solid #f0d3dc;margin-top:12px;overflow:hidden;}
+  .gw-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f8a98a,#ec3b78);
+            border-radius:6px;transition:width .35s ease;}
+  .gw-barlabel{font-size:13px;color:#7a5a66;margin-top:6px;}
+  .gw-steps{display:flex;gap:6px;margin-bottom:12px;}
+  .gw-step{flex:1;min-width:0;padding:9px 4px 8px;border-radius:12px;border:1.5px solid var(--line);
+           background:#fff;font-size:12px;line-height:1.35;color:#6a7f9a;text-align:center;}
+  .gw-step b{display:block;font-size:15px;margin-bottom:1px;color:#8aa0bb;}
+  .gw-step.on{border-color:#ec3b78;background:#fff;color:#243b5a;font-weight:700;
+              box-shadow:0 0 0 3px #fdeaf1;}
+  .gw-step.on b{color:#ec3b78;}
+  .gw-step.done b{color:#2f9e5f;}
+  .gw-sec{background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+          padding:18px 16px 6px;margin-bottom:12px;}
+  .gw-sec h3{margin:0 0 6px;font-size:18px;color:#243b5a;line-height:1.5;}
+  .gw-intro{font-size:14.5px;line-height:1.8;color:#4a5f7a;margin-bottom:16px;}
+  .gwq{border-left:5px solid #b9d4ea;background:#f7fbfe;border-radius:6px 12px 12px 6px;
+       padding:12px 12px 14px 14px;margin-bottom:16px;}
+  .gwq.t-sky{border-color:#7fc0e8;background:#f4fafe;}
+  .gwq.t-pink{border-color:#ec3b78;background:#fff6f9;}
+  .gwq.t-green{border-color:#4fae7a;background:#f3fbf6;}
+  .gwq.t-amber{border-color:#e6a23c;background:#fffaf0;}
+  .gwq.t-blue{border-color:#4a86d4;background:#f2f7ff;}
+  .gwtag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px;
+         background:#fff;color:#4a5f7a;border:1px solid #d6e4f0;margin-bottom:6px;}
+  .gwlabel{display:block;font-size:17px;font-weight:700;line-height:1.55;color:#243b5a;margin-bottom:4px;}
+  .gwhelp{font-size:13.5px;line-height:1.7;color:#5a6f8a;margin-bottom:8px;}
+  .gwta{display:block;width:100%;box-sizing:border-box;font-size:17px;line-height:1.75;color:#1f2d3d;
+        padding:12px 14px;border:1.5px solid #c7d9e8;border-radius:12px;background:#fff;
+        min-height:84px;resize:vertical;font-family:inherit;}
+  .gwta::placeholder{color:#97a9bd;font-size:15px;}
+  .gwta:focus{outline:none;border-color:#ec3b78;box-shadow:0 0 0 3px #fdeaf1;}
+  .gwhow{margin-left:14px;margin-top:-8px;}
+  .gwadd{display:block;width:100%;padding:13px;margin:0 0 16px;border:1.5px dashed #c7d9e8;
+         border-radius:12px;background:#fff;color:#4a5f7a;font-size:15px;}
+  .gwrecap{background:#fff6f9;border:1px solid #f6d4de;border-radius:12px;padding:12px 14px;margin-bottom:16px;}
+  .gwrecap small{display:block;font-size:12.5px;color:#a0566f;margin-bottom:4px;}
+  .gwrecap div{font-size:16px;line-height:1.7;color:#243b5a;white-space:pre-wrap;}
+  .gwchk{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #d6e4f0;
+         border-radius:12px;padding:12px 12px;margin-bottom:8px;font-size:15.5px;line-height:1.55;color:#243b5a;}
+  .gwchk .bx{display:inline-block;width:24px;height:24px;line-height:21px;text-align:center;border-radius:7px;
+             border:2px solid #b8cbe0;margin-right:10px;vertical-align:middle;color:#fff;font-size:15px;}
+  .gwchk.on{border-color:#4fae7a;background:#f3fbf6;}
+  .gwchk.on .bx{background:#4fae7a;border-color:#4fae7a;}
+  .gwchk b{font-weight:700;}
+  .gwchk .gd{display:block;font-size:13px;color:#5a6f8a;margin:3px 0 0 38px;}
+  .gwex{font-size:13px;line-height:1.7;color:#4a5f7a;margin:0 0 10px 6px;padding:8px 10px;
+        background:#f7fbfe;border-radius:10px;}
+  .gwex .ng{color:#b3261e;}
+  .gwex .ok{color:#23814f;}
+  .gw-nav{position:sticky;bottom:70px;z-index:5;display:flex;gap:10px;align-items:center;
+          padding:10px 0 4px;background:linear-gradient(to top,var(--bg) 70%,rgba(244,249,253,0));}
+  .gw-nav button{flex:1;min-height:52px;border-radius:14px;font-size:17px;font-weight:700;border:0;}
+  .gw-nav .gw-next{background:var(--head);color:#fff;}
+  .gw-nav .gw-back{flex:0 0 96px;background:#fff;color:#4a5f7a;border:1.5px solid var(--line);}
+  .gw-st{font-size:12.5px;color:#7a8da6;text-align:center;margin:2px 0 10px;min-height:16px;}
+  .gw-done{background:#f3fbf6;border:1px solid #b9e0c9;border-radius:12px;padding:12px 14px;
+           font-size:15px;line-height:1.75;color:#23563b;margin-bottom:14px;}
   /* --- みんなの様子（コーチ用） --- */
   .wtable{border:1px solid var(--line);border-radius:10px;overflow:hidden;}
   .wrow{display:flex;align-items:center;gap:5px;padding:8px 9px;
@@ -699,7 +762,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261216d';
+var APP_VER = '20261216e';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null,
           recDate:'', diaryToday:null,   /* recDate が空なら今日のぶんを書いている */
           nextSession:null };           /* エルメの予約から来る次のセッション */
@@ -958,6 +1021,7 @@ function setupTabs(){
   Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){
     b.addEventListener('click',function(){
       var v=b.dataset.view;
+      if(S.goalDirty && $('gw-root')){ gwRead(); gwSave(true); }
       if(v==='photo') loadPhotos(S.round);
       if(v==='homework') loadHomework();
       if(v==='karte') loadKarte();
@@ -1104,11 +1168,13 @@ function sessionCardHtml(){
        (x.no?('　<span class="sesno">'+x.no+'回目</span>'):'')+'</div>';
   if(left <= 3){
     h += '<div class="sestip">'+(left===1 ?
-         '前の日のうちに、聞きたいこと・うまくいったこと・しんどかったことを書き出しておきましょう。'+
-         '書き出しは、セッション開始の30分前までに！' : left===0 ?
-         '聞きたいこと・うまくいったこと・しんどかったことを、セッション開始の30分前までに書き出しておきましょう！' :
+         '今夜のうちに、聞きたいこと・うまくいったこと・しんどかったことを書き出しておきましょう！'+
+         'セッション前の書き出しは、前日の晩までがルールです' : left===0 ?
+         (doneP ? '書き出しをありがとうございます！今日のセッションで、いっしょに深めていきましょう' :
+          '書き出しは、前日の晩までがルールでした。まだなら、いまからでも大丈夫です。'+
+          '聞きたいこと・うまくいったこと・しんどかったことを書いておいてください！') :
          '聞きたいこと、うまくいったこと、しんどかったことを、'+
-         '先に書き出しておくと、当日のセッションがぐっと深くなります')+'</div>';
+         '前日の晩までに書き出しておくと、当日のセッションがぐっと深くなります')+'</div>';
     if(x.no){
       h += '<button class="mini fill" data-acopen="'+x.no+'">'+
            (doneP?'セッション前の書き出しを見直す':'セッション前の振り返りを書く')+'</button>';
@@ -1118,7 +1184,7 @@ function sessionCardHtml(){
 }
 /* ================= セッションの振り返り =================
  * 元ノートの「セッション振り返りシート」。1回ごとに、前と後で書く。
- *   前：目的・目標の確認／事前アウトプット（セッション開始30分前まで）
+ *   前：目的・目標の確認／事前アウトプット（セッション前日の晩まで）
  *   後：気づき・学び／ネクストアクション／意気込み（当日中）
  * まっすーのコメントは、コーチ画面から書く。ここでは読むだけ */
 var AC_FIELDS = [
@@ -1158,7 +1224,7 @@ function renderAc(){
   var h = '<div class="card"><div class="hw-head"><span class="hw-set">事前質問・振り返りシート</span></div>'+
           '<div class="pick"><button class="mini" id="btnAcBack">← 記録にもどる</button>'+
           '<select id="acNo" class="acsel">'+opts+'</select></div>'+
-          '<div class="sestip">セッション前の書き出しは、開始の30分前までに。'+
+          '<div class="sestip">セッション前の書き出しは、前日の晩までに。'+
           'セッション後は、当日中になるべく早く。言葉にすることで、セッションの価値がぐっと上がります</div></div>';
   h += '<div class="card"><h2>セッション前</h2>';
   AC_FIELDS.forEach(function(f){ if(f.part==='pre') h += acFieldHtml(f, r); });
@@ -1951,6 +2017,276 @@ function loadWork(){
   });
 }
 
+/* ================= 目標設定（3ステップ） =================
+ * 保存するキーは、これまでと同じ（life why body y1 kigai／wish out1-3 ob1-5 obx plan／smart）。
+ * だから、すでに書いた内容はそのまま出てくる。plan は「邪魔するものの番号＋乗り越え方」の組で保存する。
+ * 追加で chk（5つの確認のチェック。'10100' のような文字）を持つ */
+var GW_KEYS = ['life','why','body','y1','kigai','wish','out1','out2','out3',
+               'ob1','ob2','ob3','ob4','ob5','obx','smart'];
+var GW_CORE = ['life','why','body','y1','kigai','wish','out1','ob1','how1','smart'];
+var GW_CHECKS = [
+  {t:'具体的か', d:'誰に言っても分かる目標か',
+   ng:'夏までに痩せる', ok:'7月18日までに、おなかがへこんで去年のパンツが入る'},
+  {t:'数字で測れるか', d:'できた・できなかったが分かるか',
+   ng:'たくさん動いて食事を意識する', ok:'週4日のリフォームEX、1日7000歩'},
+  {t:'ちょうどいい難しさか', d:'無理すぎず、簡単すぎないか',
+   ng:'1ヶ月でウエスト-20cm／3ヶ月で-3cm（簡単すぎてダレる）', ok:'3ヶ月で-10cm'},
+  {t:'人生のゴールにつながるか', d:'手段が目的になっていないか',
+   ng:'2ヶ月ぜんぶ我慢の糖質制限で痩せる', ok:'食事を我慢せず、動ける体を作る習慣でおなかを変える'},
+  {t:'期限があるか', d:'長すぎない期限を決めているか',
+   ng:'2年後の夏にはへこませる', ok:'3ヶ月後の4月1日にウエスト80→70cm'}
+];
+var GW_OB_EX = ['時間がない','飲み会がある','もう50代だから','太りやすい体質','過去に頑張ったけど変わらなかった'];
+var GW_HOW_EX = ['ダラダラ動画を見る時間を減らす。時短の運動を身につける。人と約束をする',
+                 '思いつく対策を、ひとつでも！','思いつく対策を、ひとつでも！',
+                 '思いつく対策を、ひとつでも！','思いつく対策を、ひとつでも！'];
+var gwTimer = null;
+
+function gwInit(){
+  var v = (S.work && S.work.goal) || {};
+  S.goalData = {};
+  GW_KEYS.forEach(function(k){ S.goalData[k] = (v[k]==null) ? '' : String(v[k]); });
+  S.goalData.chk = (typeof v.chk==='string' && v.chk.length===5) ? v.chk : '00000';
+  /* 乗り越え方：邪魔するものの番号ごとに振り分ける。番号が合わないものは、そのまま持ち越す */
+  S.goalExtra = [];
+  for(var i=1;i<=5;i++) S.goalData['how'+i] = '';
+  var rows = Array.isArray(v.plan) ? v.plan : [];
+  rows.forEach(function(r){
+    if(!r) return;
+    var n = parseInt(String(r.no||'').replace(/[^0-9]/g,''), 10);
+    if(n>=1 && n<=5){
+      var cur = S.goalData['how'+n];
+      S.goalData['how'+n] = cur ? (cur + '\n' + (r.how||'')) : String(r.how||'');
+    } else if(r.no || r.how){
+      S.goalExtra.push({no:r.no||'', how:r.how||''});
+    }
+  });
+  var shown = 2;
+  for(var j=1;j<=5;j++){
+    if(S.goalData['ob'+j] || S.goalData['how'+j]) shown = Math.max(shown, j);
+  }
+  S.gwShown = shown;
+  if(!S.goalStep) S.goalStep = 1;
+  S.goalDirty = false;
+}
+
+function gwRead(){
+  var root = $('gw-root'); if(!root) return;
+  Array.prototype.forEach.call(root.querySelectorAll('[data-gk]'), function(el){
+    S.goalData[el.dataset.gk] = el.value;
+  });
+}
+function gwFilled(k){ return String(S.goalData[k]||'').replace(/\s/g,'').length > 0; }
+function gwBuild(){
+  var out = {};
+  var old = (S.work && S.work.goal) || {};
+  for(var o in old) out[o] = old[o];
+  GW_KEYS.forEach(function(k){ out[k] = S.goalData[k] || ''; });
+  out.chk = S.goalData.chk;
+  var plan = [];
+  for(var i=1;i<=5;i++){
+    var h = String(S.goalData['how'+i]||'');
+    if(h.replace(/\s/g,'')) plan.push({no:String(i), how:h});
+  }
+  (S.goalExtra||[]).forEach(function(r){ plan.push(r); });
+  out.plan = plan;
+  return out;
+}
+function gwSave(quiet){
+  gwRead();
+  var data = gwBuild();
+  S.goalDirty = false;
+  gwStatus('保存しています…');
+  return api('saveWork',{data:{kind:'goal', data:data}}).then(function(){
+    S.work.goal = data;
+    gwStatus('✓ 保存しました');
+    if(!quiet) toast('保存しました');
+  }).catch(function(e){
+    S.goalDirty = true;
+    gwStatus('保存できませんでした。電波のよい所で、もう一度「つぎへ」を押してください');
+    toast('保存できませんでした：'+String(e.message||e));
+  });
+}
+function gwStatus(t){ var el = $('gwSt'); if(el) el.textContent = t; }
+
+function gwProgress(){
+  var n = 0;
+  GW_CORE.forEach(function(k){ if(gwFilled(k)) n++; });
+  return n;
+}
+function gwBarUpdate(){
+  var n = gwProgress(), t = GW_CORE.length;
+  var b = document.querySelector('#gw-root .gw-bar i');
+  if(b) b.style.width = Math.round(n/t*100)+'%';
+  var l = $('gwBarLabel');
+  if(l) l.textContent = (n===0) ? '最初の1か所だけ、書いてみましょう！' :
+                        (n>=t) ? 'ぜんぶ書けました！おつかれさまです！' :
+                        (t+'か所のうち、'+n+'か所 書けました！');
+}
+function gwStepDone(n){
+  if(n===1) return gwFilled('life') && gwFilled('why') && gwFilled('body');
+  if(n===2) return gwFilled('wish') && gwFilled('ob1');
+  return gwFilled('smart');
+}
+
+function gwQ(k, tone, tag, label, help, ph, rows){
+  return '<div class="gwq t-'+tone+'"><span class="gwtag">'+esc(tag)+'</span>'+
+         '<label class="gwlabel" for="gw-'+k+'">'+esc(label)+'</label>'+
+         (help ? '<div class="gwhelp">'+esc(help)+'</div>' : '')+
+         '<textarea id="gw-'+k+'" class="gwta" data-gk="'+k+'" rows="'+(rows||3)+'" placeholder="'+
+         esc(ph||'')+'">'+esc(S.goalData[k]||'')+'</textarea></div>';
+}
+
+function gwStep1(){
+  return '<div class="gw-sec"><h3>① いまの自分の言葉で</h3>'+
+    '<div class="gw-intro">正解はありません。いま思うことを、そのまま書いてください。'+
+    '短くても、ひとことでも大丈夫です！</div>'+
+    gwQ('life','sky','人生のゴール','ずっと先、どんな自分で生きていたいですか？','',
+        '例）80歳になっても、自分の足で行きたいところへ行けている')+
+    gwQ('why','sky','ボディメイクの目的','なんのために、体を変えたいですか？','',
+        '例）腰の痛みを気にせず、孫と出かけられる体でいるため')+
+    gwQ('body','sky','理想のカラダ','どんな体になっていたら、うれしいですか？','',
+        '例）背すじが伸びて、おなかがへこんで、去年の服が入る')+
+    gwQ('y1','sky','1年後の目標','1年後の自分は、いまとどう変わっていたいですか？','',
+        '例）去年より動ける体になっていて、鏡を見るのが嫌じゃなくなっている')+
+    gwQ('kigai','sky','意気込み','最後に、いまの気持ちをひとことで！','',
+        '例）途中で止まっても、やめずに戻ってくる',2)+
+    '</div>';
+}
+function gwStep2(){
+  var h = '<div class="gw-sec"><h3>② 1年後の願いと、じゃまするもの</h3>'+
+    '<div class="gw-intro">先に「じゃまするもの」を出しておくと、あとがぐっとラクになります。'+
+    '上から順に、思いつくところだけで大丈夫です！</div>';
+  h += gwQ('wish','pink','願い','1年後、叶っていたらワクワクすることは何ですか？',
+           '今の自分には無理だと思うことでも大丈夫です！',
+           '例）自分の体を自分でコントロールできていて、好きな服を選ぶのが楽しい');
+  h += gwQ('out1','green','手に入るもの 1','それが叶ったら、何が手に入りますか？','',
+           '例）自分に自信が持てて、周りの目を気にせず生きられる',2);
+  h += gwQ('out2','green','手に入るもの 2','ほかには？','', '例）写真に写るのが嫌じゃなくなる',2);
+  h += gwQ('out3','green','手に入るもの 3','もうひとつあれば！','', '例）家族に心配されなくなる',2);
+  h += '<div class="gwhelp" style="margin:4px 0 10px;">ここからは、「じゃまするもの」と、その「乗り越え方」を、'+
+       '2つひと組で書きます。習慣・気持ち・思い込み・過去の経験、なんでも大丈夫です！</div>';
+  for(var i=1;i<=S.gwShown;i++){
+    h += gwQ('ob'+i,'amber','じゃまするもの '+i,
+             (i===1 ? '目標のじゃまをしそうなものは、何ですか？' : 'ほかにありますか？'),'',
+             '例）'+GW_OB_EX[i-1],2);
+    h += '<div class="gwhow">'+
+         gwQ('how'+i,'blue','↳ 乗り越え方 '+i,'どうすれば、越えられそうですか？','',
+             GW_HOW_EX[i-1],2)+'</div>';
+  }
+  if(S.gwShown < 5){
+    h += '<button class="gwadd" data-gadd="1">＋ じゃまするものを、もう1つ足す</button>';
+  }
+  h += gwQ('obx','amber','その他','ほかに、ふと浮かんだじゃまするものがあれば','','自由に書いてください',2);
+  return h + '</div>';
+}
+function gwStep3(){
+  var wish = String(S.goalData.wish||'').trim();
+  var h = '<div class="gw-sec"><h3>③ 3ヶ月後の目標を決める</h3>'+
+    '<div class="gw-intro">ここまで書いたことをもとに、3ヶ月後の目標を1つ、仮で決めます。'+
+    'セッションで一緒に仕上げるので、仮でOKです！</div>';
+  h += '<div class="gwrecap"><small>さっき書いた、1年後の願い</small><div>'+
+       (wish ? esc(wish) : '（②で書くと、ここに出ます）')+'</div></div>';
+  h += '<div class="gwhelp" style="font-size:15px;color:#243b5a;font-weight:700;margin-bottom:6px;">'+
+       '目標を書いたら、5つの確認をしてみましょう</div>'+
+       '<div class="gwhelp">当てはまるものを、タップしてチェック。例を見ながら確認できます</div>';
+  GW_CHECKS.forEach(function(c, i){
+    var on = S.goalData.chk.charAt(i)==='1';
+    h += '<button class="gwchk'+(on?' on':'')+'" data-gchk="'+i+'"><span class="bx">'+(on?'✓':'')+'</span>'+
+         '<b>'+(i+1)+'. '+esc(c.t)+'</b><span class="gd">'+esc(c.d)+'</span></button>';
+    h += '<div class="gwex" id="gwex'+i+'"><span class="ng">✕ '+esc(c.ng)+'</span><br>'+
+         '<span class="ok">○ '+esc(c.ok)+'</span></div>';
+  });
+  h += '<div style="height:10px;"></div>';
+  h += gwQ('smart','pink','3ヶ月後の目標','5つの確認をふまえて、3ヶ月後の目標を書いてみましょう！',
+           '日付・数字・やることが入っていると、強い目標になります',
+           '例）3ヶ月後の○月○日に、ウエストが○cm減って、週4日のリフォームEXを続けられている',5);
+  if(gwProgress() >= GW_CORE.length){
+    h += '<div class="gw-done">ぜんぶ書けました！セッションで、この内容をもとに3ヶ月後の目標を一緒に仕上げて、'+
+         '達成までの道すじを描きましょう！</div>';
+  }
+  return h + '</div>';
+}
+
+function gwRender(){
+  gwRead();
+  var n = S.goalStep || 1;
+  var h = '<div id="gw-root">'+
+    '<div class="gw-head"><h2>🎯 目標設定</h2>'+
+    '<div class="gw-lead">5分ほどで書けます。書いたところは、自動で保存されます！</div>'+
+    '<div class="gw-bar"><i></i></div><div class="gw-barlabel" id="gwBarLabel"></div></div>'+
+    '<div class="gw-steps">';
+  GW_STEPS.forEach(function(s){
+    h += '<button class="gw-step'+(s.n===n?' on':'')+(gwStepDone(s.n)?' done':'')+'" data-gs="'+s.n+'">'+
+         '<b>'+(gwStepDone(s.n)&&s.n!==n ? '✓' : s.n)+'</b>'+esc(s.t)+'</button>';
+  });
+  h += '</div>';
+  h += (n===1) ? gwStep1() : (n===2) ? gwStep2() : gwStep3();
+  h += '<div class="gw-st" id="gwSt"></div>'+
+       '<div class="gw-nav">'+
+       (n>1 ? '<button class="gw-back" data-gnav="-1">← もどる</button>' : '')+
+       '<button class="gw-next" data-gnav="1">'+(n<3 ? 'つぎへ →' : '保存して完了')+'</button></div></div>';
+  $('view-work').innerHTML = h;
+  gwBarUpdate();
+  gwBind();
+}
+var GW_STEPS = [{n:1,t:'いまの気持ち'},{n:2,t:'願いとじゃま'},{n:3,t:'3ヶ月後の目標'}];
+
+function gwGo(n){
+  gwRead();
+  var save = S.goalDirty ? gwSave(true) : null;
+  S.goalStep = Math.max(1, Math.min(3, n));
+  gwRender();
+  window.scrollTo(0,0);
+  return save;
+}
+function gwBind(){
+  var root = $('gw-root');
+  root.addEventListener('input', function(e){
+    if(!e.target || !e.target.dataset || !e.target.dataset.gk) return;
+    S.goalDirty = true;
+    S.goalData[e.target.dataset.gk] = e.target.value;
+    gwBarUpdate();
+    gwStatus('');
+    clearTimeout(gwTimer);
+    gwTimer = setTimeout(function(){ if(S.goalDirty && $('gw-root')) gwSave(true); }, 1500);
+  });
+  root.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('[data-gs],[data-gnav],[data-gadd],[data-gchk]') : null;
+    if(!t) return;
+    if(t.dataset.gs){ gwGo(Number(t.dataset.gs)); return; }
+    if(t.dataset.gnav){
+      var d = Number(t.dataset.gnav), n = S.goalStep || 1;
+      if(d>0 && n>=3){
+        gwRead();
+        gwSave(false).then(function(){ gwRender(); window.scrollTo(0,0); });
+        return;
+      }
+      gwGo(n + d); return;
+    }
+    if(t.dataset.gadd){
+      gwRead(); S.gwShown = Math.min(5, S.gwShown+1); gwRender(); return;
+    }
+    if(t.dataset.gchk != null){
+      var i = Number(t.dataset.gchk), c = S.goalData.chk.split('');
+      c[i] = (c[i]==='1') ? '0' : '1';
+      S.goalData.chk = c.join('');
+      var on = c[i]==='1';
+      t.classList.toggle('on', on);
+      t.querySelector('.bx').textContent = on ? '✓' : '';
+      S.goalDirty = true;
+      clearTimeout(gwTimer);
+      gwTimer = setTimeout(function(){ if(S.goalDirty && $('gw-root')) gwSave(true); }, 1500);
+    }
+  });
+}
+function openGoalWizard(){
+  S.workOpen = 'goal';
+  gwInit();
+  gwRender();
+  window.scrollTo(0,0);
+}
+
 /* ---- 下のタブ「目標設定」。ワークの中身をそのまま使い、一覧は通さない ---- */
 function openGoalTab(){
   S.goalMode = true;
@@ -1993,6 +2329,7 @@ function renderWork(){
 
 function openWork(key){
   var w=workDef(key); if(!w) return;
+  if(key==='goal'){ openGoalWizard(); return; }
   S.workOpen=key;
   var v=S.work[key]||{};
   S.workRows=S.workRows||{};
