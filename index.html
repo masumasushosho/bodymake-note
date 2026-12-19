@@ -6,6 +6,9 @@
 <title>痩せ体質完成ノート</title>
 <!-- つなぎ先を先に開いておく。最初の1回で接続の準備を済ませておくと、
      本番の通信を待たずにすむ -->
+<!-- 文字は教材スライドの筑紫A丸ゴシックに近い Zen Maru Gothic（市販フォントは同梱しない） -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://drive.google.com" crossorigin>
@@ -35,7 +38,7 @@
   body{
     background:var(--bg);
     color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+    font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif;
     font-size:17px;              /* 本文17px以上 */
     line-height:1.6;
     padding-bottom:150px;         /* 下部固定エリア分の余白 */
@@ -45,12 +48,13 @@
 
 
   /* ===== はじめの5日間 ===== */
-  .card.fivecard{background:linear-gradient(100deg,#fff1ea,#fdeaf1);border:1px solid #f6c3d4;}
-  .fivecard h2{margin:0 0 4px;font-size:18px;}
-  .fivecard .fsub{font-size:15px;color:var(--ink);margin-bottom:10px;}
-  .fivecard .fdots{display:flex;gap:6px;margin-bottom:12px;}
-  .fivecard .fdots i{flex:1;height:8px;border-radius:4px;background:#fff;border:1px solid #f6c3d4;}
-  .fivecard .fdots i.on{background:var(--accent);border-color:var(--accent);}
+  .card.fivecard{background:#22252e;border:0;color:#fff;}
+  .fivecard h2{margin:0 0 4px;font-size:18px;letter-spacing:.04em;}
+  .fivecard .fsub{font-size:14px;color:#c9c6c3;margin-bottom:12px;}
+  .fivecard .fdots{display:flex;gap:6px;margin-bottom:14px;}
+  .fivecard .fdots i{flex:1;height:4px;border-radius:2px;background:#4a4e5a;}
+  .fivecard .fdots i.on{background:#d9a0a8;}
+  .fivecard .btn-save{background:#fff;color:#22252e;box-shadow:none;}
   .fv-days{display:flex;gap:6px;margin-bottom:12px;}
   .fv-days button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 0;
     font-size:15px;font-weight:700;color:var(--ink);line-height:1.2;}
@@ -63,7 +67,8 @@
   .fv-video .fv-soon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     flex-direction:column;color:#fff;font-size:15px;text-align:center;padding:12px;}
   .fv-video .fv-soon b{font-size:34px;}
-  .fv-title{font-size:18px;font-weight:700;margin:6px 0 2px;}
+  .fv-title{font-size:18px;font-weight:700;margin:10px 0 4px;}
+  .fv-title small{display:block;font-size:11px;font-weight:400;letter-spacing:.08em;color:var(--sub);}
   .fv-lead{font-size:15px;color:var(--sub);margin-bottom:10px;}
   .fv-after{font-size:16px;font-weight:700;margin:14px 0 8px;color:var(--accent);}
   .fv-next{display:flex;gap:8px;margin-top:10px;}
@@ -602,6 +607,8 @@
            background:rgba(244,249,253,.94);backdrop-filter:blur(6px);
            box-shadow:0 2px 12px rgba(58,85,120,.14);}
   .savebar .main{flex:1;margin:0;}
+  .acerr{flex:1;color:#c0392b;font-size:12px;line-height:1.5;font-weight:bold;}
+  .acdraftnote{background:#fff6e0;color:#8a5a00;border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.6;margin:0 0 10px;}
   /* --- ライフサークル --- */
   .radarbox{padding:4px 0 10px;}
   .radargrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
@@ -721,6 +728,37 @@
            background:rgba(0,0,0,.62);color:#fff;font-size:15px;font-weight:700;line-height:26px;
            padding:0;cursor:pointer;}
   .shot .x:active{background:rgba(0,0,0,.85);}
+  /* はじめの5ステップ（初めての人だけに出る入口）。body.village はこの間だけ付く */
+  body.village{--bg:#f5f3f1;--ink:#22252e;--sub:#77747a;--line:#e4dfdb;--accent:#9d4e60;--accent-weak:#f6ecee;}
+  body.village .tabs, body.village header .gear, body.village header .hello{display:none;}
+  body.village header{background:#22252e;text-align:center;letter-spacing:.12em;font-size:16px;}
+  body.village .savebar:empty{display:none;}
+  body.village .fv-video{background:#22252e;}
+  .toast{width:max-content;}
+  body.village .btn-save{background:#9d4e60;box-shadow:none;border-radius:10px;letter-spacing:.04em;}
+  .vg-head{padding:10px 2px 18px;}
+  .vg-head b{display:block;font-size:22px;line-height:1.5;letter-spacing:.02em;}
+  .vg-head p{margin:8px 0 0;font-size:15px;color:var(--sub);line-height:1.8;}
+  .vg-bar{display:flex;gap:4px;margin-top:16px;}
+  .vg-bar i{flex:1;height:3px;border-radius:2px;background:var(--line);}
+  .vg-bar i.on{background:var(--accent);}
+  .vg-spot{display:flex;align-items:center;gap:16px;width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:8px;font:inherit;color:var(--ink);text-align:left;}
+  .vg-spot em{flex:none;width:34px;font-style:normal;font-family:inherit;font-size:24px;text-align:center;color:var(--accent);}
+  .vg-spot div{flex:1;font-weight:700;line-height:1.5;}
+  .vg-spot small{display:block;font-weight:400;font-size:11px;letter-spacing:.08em;color:var(--sub);}
+  .vg-spot.lock{background:transparent;color:#a29ea2;}
+  .vg-spot.lock em,.vg-spot.lock small{color:#b4b0b3;}
+  .vg-spot.now{background:#22252e;border-color:#22252e;color:#fff;}
+  .vg-spot.now em{color:#e3aab2;}
+  .vg-spot.now small{color:#bdbac0;}
+  .vg-spot.done em{font-family:inherit;font-size:20px;}
+  .vg-note{border-left:3px solid var(--accent);background:#fff;padding:12px 14px;margin:14px 0;font-size:14px;line-height:1.8;}
+  .vg-note b{display:block;font-size:12px;letter-spacing:.08em;color:var(--accent);}
+  .vg-win{background:#22252e;color:#fff;border-radius:10px;padding:14px 16px;margin-bottom:14px;line-height:1.8;}
+  .vg-later{display:block;margin:12px auto 16px;background:none;border:0;font:inherit;font-size:13px;color:var(--sub);text-decoration:underline;}
+  .fv-ref{background:#f6ecee;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:15px;white-space:pre-wrap;}
+  .fv-ref b{display:block;font-size:12px;color:var(--sub);}
+  button,input,textarea,select{font-family:inherit;}
 </style>
 </head>
 <body>
@@ -756,6 +794,7 @@
   <section id="view-work" class="view hidden"></section>
   <section id="view-ses" class="view hidden"></section>
   <section id="view-five" class="view hidden"></section>
+  <section id="view-village" class="view hidden"></section>
 </main>
 
 <!-- 下部固定：保存ボタン（画面ごとに出し分け）＋タブ -->
@@ -789,7 +828,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261216e';
+var APP_VER = '20261219a';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null,
           recDate:'', diaryToday:null,   /* recDate が空なら今日のぶんを書いている */
           nextSession:null };           /* エルメの予約から来る次のセッション */
@@ -841,7 +880,10 @@ function api(action, payload, retried){
         /* 読み直しも、ログインのやり直しもしない。
            どちらもこの場では新しい合い言葉を取れず、画面が点滅するだけだった。
            いちど閉じて開き直してもらうのが、いちばん確実で早い */
-        throw new Error('LINEの確認が切れました。いちどLINEを閉じて、開き直してください');
+        acOnTokenExpired(action, payload);
+        var e2 = new Error('LINEの確認が切れました。書いた文章はスマホに残してあります。LINEを閉じて開き直すと、自動で送ります');
+        e2.tokenExpired = true;
+        throw e2;
       }
       /* アクセストークンまで切れていたら、入り直してもらう（1回だけ） */
       if(!retried && /access token|profile failed/i.test(msg)){
@@ -850,8 +892,11 @@ function api(action, payload, retried){
           if(sessionStorage.getItem('bm_retoken')) okRetry = false;
           else sessionStorage.setItem('bm_retoken','1');
         }catch(e){}
+        acOnTokenExpired(action, payload);
         if(okRetry && window.liff && liff.login){ liff.login(); return new Promise(function(){}); }
-        throw new Error('LINEの確認が切れました。いちどLINEを閉じて、開き直してください');
+        var e3 = new Error('LINEの確認が切れました。書いた文章はスマホに残してあります。LINEを閉じて開き直すと、自動で送ります');
+        e3.tokenExpired = true;
+        throw e3;
       }
       throw new Error(msg);
     }
@@ -895,7 +940,7 @@ function lastView(){
 }
 function showView(name){
   S.view = name;
-  ['record','photo','karte','trend','homework','coach','work','ses','five'].forEach(function(v){
+  ['record','photo','karte','trend','homework','coach','work','ses','five','village'].forEach(function(v){
     $('view-'+v).classList.toggle('hidden', v!==name);
   });
   var tabName = (name==='work' && S.goalMode) ? 'goal' : (name==='five' ? 'record' : name);
@@ -942,7 +987,8 @@ function bootCacheWrite(d){
     localStorage.setItem(BOOT_KEY, JSON.stringify({
       name:d.name, isCoach:!!d.isCoach, today:d.today, hasKarte:!!d.hasKarte,
       shootDates:d.shootDates||[], todayDiary:d.todayDiary||null, homework:d.homework||null,
-      nextSession:d.nextSession||null, yesterdayPlan:d.yesterdayPlan||null
+      nextSession:d.nextSession||null, yesterdayPlan:d.yesterdayPlan||null,
+      autoclin:d.autoclin||{}
     }));
   }catch(e){}
 }
@@ -952,7 +998,7 @@ function todayLocal(){
   return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
 }
 
-function applyBoot(d){
+function applyBoot(d, fromServer){
   S.name=d.name||''; S.shootDates=d.shootDates||[]; S.isCoach=!!d.isCoach;
   S.today=d.today||todayLocal();
   S.hw=d.homework||null;
@@ -962,7 +1008,12 @@ function applyBoot(d){
   $('hello').textContent = S.name ? (S.name+' さん') : 'ようこそ';
   S.diaryToday = d.todayDiary || {};
   S.nextSession = d.nextSession || null;
+  var acBefore = acSig();
   S.autoclin = d.autoclin || {};   /* セッションの振り返り（回ごと） */
+  /* 最新の振り返りが手元にあるか。控えに振り返りが入っていない古い控えのときは、サーバーの返事が来るまで「届いた」扱いにしない */
+  S.acReady = !!fromServer || d.autoclin !== undefined;
+  /* 振り返りを開いたまま新しい内容が届いたら、描き直す（書きかけの欄はそのまま） */
+  if(S.view==='ses' && $('view-ses') && acSig() !== acBefore) acRefresh();
   /* 打ちはじめていたら書き換えない。数字を消してしまわないため。
      過去の日を書いている最中も、今日のぶんで描き換えない */
   if(!S.dirty && !S.recDate) renderRecord(d.todayDiary);
@@ -987,6 +1038,7 @@ function applyBoot(d){
       showView('record');
     }
   }
+  villageBoot(d);
 }
 
 /* 別のアプリから戻ってきたときに、合い言葉を取り直しておく */
@@ -997,6 +1049,7 @@ document.addEventListener('visibilitychange', function(){
 function boot(){
   var t0 = Date.now();
   var c = bootCacheRead();
+  S.hadCache = !!c;
   if(c){
     if(c.today !== todayLocal()){ c.today = todayLocal(); c.todayDiary = null; }
     applyBoot(c);                                  /* 通信を待たずに先に出す */
@@ -1014,7 +1067,8 @@ function boot(){
   }).then(function(d){
     if(!d) return;
     bootCacheWrite(d);
-    applyBoot(d);
+    applyBoot(d, true);
+    acResumePending();   /* 合い言葉切れで送れなかった書きかけを、自動で送り直す */
     if(S.isCoach) showBootMs(Date.now() - t0);
   }).catch(function(e){
     if(c) toast('最新にできませんでした。前回の内容を出しています');
@@ -1264,22 +1318,114 @@ function renderAc(){
   }
   $('view-ses').innerHTML = h;
   S.acDirty = false;
+  S.acTouched = {};
+  acDraftApply(no);
   $('btnAcBack').addEventListener('click', function(){
     if(S.acDirty){ acSave(true).then(function(){ showView('record'); }); }
     else showView('record');
   });
   $('acNo').addEventListener('change', function(){
     var next = Number($('acNo').value) || 1;
-    var go = function(){ S.acNo = next; renderAc(); window.scrollTo(0,0); };
+    var go = function(){ S.acNo = next; S.acErr = ''; renderAcSave(); renderAc(); window.scrollTo(0,0); };
     if(S.acDirty) acSave(true).then(go); else go();
   });
   Array.prototype.forEach.call($('view-ses').querySelectorAll('textarea'), function(t){
-    t.addEventListener('input', function(){ S.acDirty = true; });
+    t.addEventListener('input', function(){
+      S.acDirty = true;
+      S.acTouched = S.acTouched || {};
+      S.acTouched[t.id.replace(/^ac-/,'')] = true;
+      acDraftWrite();     /* 打つたびに、スマホへ残す */
+    });
   });
 }
+/* ---- 書きかけの自動保存（回ごと）---- */
+function acDraftKey(no){ return 'bm_ac_draft_'+no; }
+function acDraftRead(no){
+  try{
+    var o = JSON.parse(localStorage.getItem(acDraftKey(no))||'null');
+    if(!o || !o.f) return null;
+    if(Date.now() - (o.t||0) > 14*86400*1000){ localStorage.removeItem(acDraftKey(no)); return null; }
+    return o;
+  }catch(e){ return null; }
+}
+function acDraftSet(no, f){
+  try{
+    var r = acRec(no), same = true;
+    AC_FIELDS.forEach(function(x){ if((f[x.k]||'') !== (r[x.k]||'')) same = false; });
+    if(same) localStorage.removeItem(acDraftKey(no));
+    else localStorage.setItem(acDraftKey(no), JSON.stringify({f:f, t:Date.now()}));
+  }catch(e){}
+}
+function acDraftWrite(){
+  var no = S.acNo || 1, f = {};
+  AC_FIELDS.forEach(function(x){ var el = $('ac-'+x.k); if(el) f[x.k] = el.value; });
+  acDraftSet(no, f);
+}
+function acDraftClear(no){ try{ localStorage.removeItem(acDraftKey(no)); }catch(e){} }
+function acDraftApply(no){
+  var d = acDraftRead(no); if(!d) return;
+  var r = acRec(no), n = 0;
+  AC_FIELDS.forEach(function(x){
+    var el = $('ac-'+x.k), v = d.f[x.k];
+    if(el && v !== undefined && v !== (r[x.k]||'')){
+      el.value = v; S.acTouched[x.k] = true; n++;
+    }
+  });
+  if(n){
+    S.acDirty = true;
+    var box = document.createElement('div');
+    box.className = 'acdraftnote'; box.id = 'acDraftNote';
+    box.textContent = '書きかけの文章を戻しました。まだ保存されていません。「保存する」を押してください';
+    var first = $('view-ses').firstChild;
+    if(first) first.parentNode.insertBefore(box, first.nextSibling);
+  }
+}
+/* 画面が見ている振り返りの中身の目印（変わったかを見分ける） */
+function acSig(){
+  var r = acRec(S.acNo || 1);
+  return JSON.stringify([S.acNo||1, r.goal||'', r.pre||'', r.learn||'', r.next||'', r.will||'', r.comment||'']);
+}
+function acRefresh(){
+  if(!S.acDirty){ renderAc(); return; }
+  /* 書きかけ：触っていない欄だけ、新しい中身に差し替える */
+  var r = acRec(S.acNo || 1);
+  AC_FIELDS.forEach(function(x){
+    var el = $('ac-'+x.k);
+    if(el && !(S.acTouched||{})[x.k]) el.value = r[x.k] || '';
+  });
+}
+/* ---- 保存の失敗を、保存ボタンの横に残す ---- */
+function acShowErr(msg){
+  S.acErr = msg || '';
+  var el = $('acErr');
+  if(el){ if(S.acErr) el.textContent = S.acErr; else el.parentNode.removeChild(el); }
+  else if(S.acErr && S.view==='ses') renderAcSave();
+}
+/* ---- 合い言葉が切れて送れなかったとき ---- */
+function acOnTokenExpired(action, payload){
+  if(action !== 'saveAutoclin' || !payload || !payload.data) return;
+  try{
+    var no = payload.data.no;
+    acDraftSet(no, payload.data.fields || {});
+    localStorage.setItem('bm_ac_pending', JSON.stringify({no:no, t:Date.now()}));
+  }catch(e){}
+}
+function acResumePending(){
+  var p = null;
+  try{ p = JSON.parse(localStorage.getItem('bm_ac_pending')||'null'); }catch(e){}
+  if(!p || !p.no) return;
+  if(!acDraftRead(p.no)){ try{ localStorage.removeItem('bm_ac_pending'); }catch(e){} return; }
+  if(S.acResumed) return;           /* 1回の起動で1回だけ（ぐるぐる防止） */
+  S.acResumed = true;
+  S.acNo = Number(p.no);
+  renderAc();
+  showView('ses');
+  acSave(true).then(function(){ toast('書きかけの振り返りを送りました'); }, function(){});
+}
 function renderAcSave(){
-  $('savebar').innerHTML = '<button class="btn-save" id="btnAcSave">保存する</button>';
-  $('btnAcSave').addEventListener('click', function(){ acSave(false); });
+  $('savebar').innerHTML = (S.acErr ? '<div class="acerr" id="acErr">'+esc(S.acErr)+'</div>' : '')+
+                           '<button class="btn-save" id="btnAcSave">保存する</button>';
+  $('btnAcSave').addEventListener('click', function(){ acSave(false).catch(function(){}); });
 }
 function acSave(quiet){
   var no = S.acNo || 1, f = {};
@@ -1288,20 +1434,49 @@ function acSave(quiet){
     if(el) f[x.k] = el.value;
   });
   var btn = $('btnAcSave');
+  /* 最新の振り返りがまだ届いていないときは送らない（空で上書きしないため） */
+  if(!S.acReady){
+    acDraftSet(no, f);
+    var em = '最新の内容を読み込み中です。数秒たってからもう一度「保存する」を押してください';
+    acShowErr(em);
+    return Promise.reject(new Error(em));
+  }
+  /* 触っていない空の欄は、サーバーにある中身をそのまま送る（空で上書きしない） */
+  var cur0 = acRec(no);
+  AC_FIELDS.forEach(function(x){
+    var el = $('ac-'+x.k);
+    if(el && !(S.acTouched||{})[x.k] && !String(f[x.k]||'').trim() && String(cur0[x.k]||'').trim()){
+      f[x.k] = cur0[x.k]; el.value = cur0[x.k];
+    }
+  });
+  var clr = [];
+  AC_FIELDS.forEach(function(x){
+    if((S.acTouched||{})[x.k] && !String(f[x.k]||'').trim() && String(cur0[x.k]||'').trim()) clr.push(x.k);
+  });
+  acDraftSet(no, f);      /* 送る前に、手元にも残す */
   if(btn){ btn.disabled = true; btn.textContent = '保存中…'; }
-  return api('saveAutoclin', {data:{no:no, fields:f, date:todayLocal()}}).then(function(res){
+  return api('saveAutoclin', {data:{no:no, fields:f, clear:clr, date:todayLocal()}}).then(function(res){
     S.autoclin = S.autoclin || {};
     var cur = S.autoclin[String(no)] || {};
-    AC_FIELDS.forEach(function(x){ cur[x.k] = f[x.k]; });
+    var sr = (res && res.row) || null;   /* サーバーが残した中身を優先する */
+    AC_FIELDS.forEach(function(x){ cur[x.k] = (sr && sr[x.k] !== undefined) ? sr[x.k] : f[x.k]; });
     S.autoclin[String(no)] = cur;
     S.acDirty = false;
+    var dn = $('acDraftNote'); if(dn) dn.parentNode.removeChild(dn);
+    /* 送っている間にさらに打っていたら、下書きは残す */
+    var still = true;
+    AC_FIELDS.forEach(function(x){ var el = $('ac-'+x.k); if(el && el.value !== f[x.k]) still = false; });
+    if(still){ acDraftClear(no); try{ localStorage.removeItem('bm_ac_pending'); }catch(e){} }
+    else S.acDirty = true;
+    acShowErr('');
     if(btn){ btn.disabled = false; btn.textContent = '保存する'; }
     toast('保存しました');
     if(!S.dirty && !S.recDate) renderRecord(S.diaryToday);   /* 記録のカードも更新 */
     return res;
   }).catch(function(e){
     if(btn){ btn.disabled = false; btn.textContent = '保存する'; }
-    toast('保存できませんでした：'+String(e.message||e));
+    toast('保存できませんでした');
+    acShowErr('保存できませんでした：'+String(e.message||e)+(e.tokenExpired?'':'　（書いた文章はスマホに残してあります）'));
     throw e;
   });
 }
@@ -1399,7 +1574,7 @@ function renderRecord(diary){
   S.diary = diary;
   var part = currentPart();
 
-  var html = fiveCardHtml() + sessionCardHtml() + '<div id="gapSlot">'+gapInner()+'</div>' + tipTabsHtml();
+  var html = villageDoneHtml() + fiveCardHtml() + sessionCardHtml() + '<div id="gapSlot">'+gapInner()+'</div>' + tipTabsHtml();
   /* 過去の日を書いているときは、朝・夜の切り替えを出さない（ぜんぶ出ているので） */
   if(!isPastRec()){
     html+='<div class="partsw">';
@@ -5040,19 +5215,18 @@ function saveNewEx(){
  * ============================================================ */
 var FIVE_VIDEOS = ['','','','',''];
 var FIVE_DAYS = [
-  {n:1, t:'1日目', title:'いまの自分を知る', lead:'動画を見たら、下に、心に残った言葉をひとこと書いてください。',
-   f:[{k:'daily', label:'動画で残った言葉を、ひとこと', ph:'ひとことでOKです', rows:3}]},
-  {n:2, t:'2日目', title:'ボディメイクの目的', lead:'動画を見たら、「なんのために体を変えたいか」を書いてください。',
-   f:[{k:'why', label:'ボディメイクの目的', ph:'例）腰の痛みを気にせず、孫と出かけられる体でいるため', rows:4}]},
-  {n:3, t:'3日目', title:'続ける仕組み', lead:'動画を見たら、いつやるかと、最低ラインを1つ決めてください。',
-   f:[{k:'when3', label:'いつやりますか？', ph:'例）朝、顔を洗ったあと', rows:2},
-      {k:'min3', label:'最低ライン（これだけはやる、を1つ）', ph:'例）疲れた日は1分のストレッチだけ', rows:2}]},
-  {n:4, t:'4日目', title:'できたことから振り返る', lead:'動画を見たら、できたことから書き出してみましょう。',
-   f:[{k:'daily', label:'今日できたこと、意識したこと', ph:'小さなことでも大丈夫です', rows:3}]},
-  {n:5, t:'5日目', title:'半年後と、今週の行動', lead:'動画を見たら、半年後の目標と日付、今週やる行動を1つ決めてください。',
-   f:[{k:'y05', label:'半年後の目標', ph:'例）ウエストが-6cmで、階段を息切れせず上がれている', rows:3},
-      {k:'y05d', label:'その日付', ph:'例）2027年6月30日', rows:1},
-      {k:'wk05', label:'今週の行動（1つだけ）', ph:'例）毎朝、起きたら5分ストレッチをする', rows:2}]}
+  {n:1, t:'1日目', title:'やり方の前に、考え方から', lead:'運動や食事のやり方は、6日目からお届けします！今日は動画で残った言葉をひとことだけ書いてください。',
+   f:[{k:'daily', label:'残った言葉を、ひとこと', ph:'例）やるか、やるか', rows:3}]},
+  {n:2, t:'2日目', title:'何のためにやるかを決める', lead:'「体を変えたい。なんのために？」を3回くり返します。3回目の答えがあなたの目的に近いものです。きれいな言葉にしなくて大丈夫！',
+   f:[{k:'why', label:'ボディメイクの目的', ph:'例）去年あきらめたワンピースを着たい', rows:4}]},
+  {n:3, t:'3日目', title:'いつ、どれだけやるかを決める', lead:'今の体は毎日の積み重ねでできています。いつやるかを決めて、元気な日と疲れた日にやることも書いておきましょう。',
+   f:[{k:'when3', label:'いつやりますか？', ph:'例）歯みがきのあとに1種目', rows:2},
+      {k:'ideal3', label:'理想の日（時間があって元気な日）にやること', ph:'例）ストレッチと運動を20分', rows:2},
+      {k:'min3', label:'最低ラインの日（疲れた日も、これだけはやる）', ph:'例）呼吸を3回', rows:2}]},
+  {n:4, t:'4日目', title:'できた日を数える', lead:'できなかった日があっても、次の日に戻ってくれば大丈夫です。今日できたことを、小さなことでも書いてください！',
+   f:[{k:'daily', label:'今日できたこと', ph:'例）ストレッチを3分やった', rows:3}]},
+  {n:5, t:'5日目', title:'目的を読み返して、ここから始める', lead:'2日目に書いた目的を、声に出して読んでみてください。読んだら、今の気持ちと、つまずいた日にこれだけはやることを書きます。',
+   f:[{k:'kigai', label:'意気込み（今の気持ちと、つまずいた日にこれだけはやること）', ph:'例）今日から始めます。つまずいた日は呼吸を3回だけやります', rows:4}]}
 ];
 function fiveDone(){ try{ return JSON.parse(localStorage.getItem('bm_five_done')||'{}')||{}; }catch(e){ return {}; } }
 function fiveMark(n){ var d=fiveDone(); d[n]=1; try{ localStorage.setItem('bm_five_done', JSON.stringify(d)); }catch(e){} }
@@ -5061,10 +5235,10 @@ function fiveCardHtml(){
   var c = fiveCount();
   if(c>=5) return '';
   var dots=''; for(var i=1;i<=5;i++) dots+='<i'+(i<=c?' class="on"':'')+'></i>';
-  return '<div class="card fivecard"><h2>🎬 はじめの5日間</h2>'+
-    '<div class="fsub">'+(c===0 ? '動画を見て、すぐ下に書き込めます' : (c+'日分、できています！続きはこちら'))+'</div>'+
+  return '<div class="card fivecard"><h2>はじめの5ステップ</h2>'+
+    '<div class="fsub">'+(c===0 ? '動画は1本5分。見たら、下に書くだけです' : (c+'ステップ終わりました。あと'+(5-c)+'つです！'))+'</div>'+
     '<div class="fdots">'+dots+'</div>'+
-    '<button class="btn-save" style="width:100%;" data-open5="1">'+(c===0?'1日目を始める':'続きを開く')+'</button></div>';
+    '<button class="btn-save" style="width:100%;" data-open5="1">'+(c===0?'STEP 1 をはじめる':'続きを開く')+'</button></div>';
 }
 function fiveEmbedUrl(u){
   u = String(u||'').trim(); if(!u) return '';
@@ -5080,35 +5254,51 @@ function openFive(day){
   S.five = S.five || {day:1};
   if(day) S.five.day = day;
   else { var d=fiveDone(), n=1; while(n<5 && d[n]) n++; S.five.day = n; }
+  if(VG.on && !villageOpenable(S.five.day)){ toast('前のステップを終えると開きます'); return; }
   showView('five');
   var go = function(){ renderFive(); renderFiveSave(); };
   if(S.work){ go(); return; }
   $('view-five').innerHTML='<div class="card"><div class="muted">読み込んでいます…</div></div>';
   api('getWork',{}).then(function(d){ S.work=(d&&d.work)||{}; go(); })
-   .catch(function(){ S.work={}; go(); });
+   .catch(function(){
+     $('view-five').innerHTML='<div class="card"><div class="muted">開けませんでした。電波のよい所で、もう一度ひらいてください</div></div>'+
+       '<button class="mini" id="fvBack">← もどる</button>';
+     $('savebar').innerHTML='';
+     $('fvBack').addEventListener('click', fiveBack);
+   });
+}
+function fiveBack(){
+  if(VG.on){ showView('village'); renderVillage(); }
+  else { showView('record'); renderRecord(S.diaryToday); }
 }
 function renderFive(){
   var n = (S.five && S.five.day) || 1, D = FIVE_DAYS[n-1], done = fiveDone();
   var h = '<div class="fv-days">';
   FIVE_DAYS.forEach(function(x){
     h += '<button data-fday="'+x.n+'" class="'+(x.n===n?'on ':'')+(done[x.n]?'done':'')+'">'+
-         (done[x.n]&&x.n!==n?'✓':x.n)+'<small>日目</small></button>';
+         '<small>STEP</small>'+(done[x.n]&&x.n!==n?'✓':x.n)+'</button>';
   });
   h += '</div><div class="card">';
   var src = fiveEmbedUrl(FIVE_VIDEOS[n-1]);
   h += '<div class="fv-video">'+(src ?
        '<iframe src="'+esc(src)+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>' :
-       '<div class="fv-soon"><b>🎬</b>動画は準備中です</div>')+'</div>';
-  h += '<div class="fv-title">'+esc(D.t)+'　'+esc(D.title)+'</div><div class="fv-lead">'+esc(D.lead)+'</div>';
-  h += '<div class="fv-after">▼ 見終わったら、ここに書きます</div>';
+       '<div class="fv-soon"><b>▶</b>動画は準備中です</div>')+'</div>';
+  h += '<div class="fv-title"><small>STEP '+n+'・'+esc(D.t)+'の動画</small>'+esc(D.title)+'</div><div class="fv-lead">'+esc(D.lead)+'</div>';
+  h += '<div class="fv-after">見終わったら、下に書いてください</div>';
+  if(n===5){
+    var why = fiveVal('why'), min = fiveVal('min3');
+    if(why) h += '<div class="fv-ref"><b>2日目に書いた目的</b>'+esc(why)+'</div>';
+    if(min) h += '<div class="fv-ref"><b>3日目に決めた最低ライン</b>'+esc(min)+'</div>';
+  }
   D.f.forEach(function(f){
     var v = (S.five['v_'+f.k+n]!=null) ? S.five['v_'+f.k+n] : (f.k==='daily' ? '' : fiveVal(f.k));
     h += '<div class="field"><label>'+esc(f.label)+'</label>'+
          '<textarea class="fvta" data-fk="'+f.k+'" rows="'+(f.rows||3)+'" placeholder="'+esc(f.ph||'')+'">'+esc(v)+'</textarea></div>';
   });
-  h += '<div class="fv-next">'+(n>1?'<button class="mini" data-fday="'+(n-1)+'">← 前の日</button>':'')+
-       (n<5?'<button class="mini" data-fday="'+(n+1)+'">次の日 →</button>':'')+'</div></div>';
-  h += '<button class="mini" id="fvBack" style="margin-bottom:14px;">← 今日の記録にもどる</button>';
+  if(n===5) h += '<div class="fv-lead">書けたら、チャットでまっすーにもひとこと教えてください。宣言すると、続ける力になります！</div>';
+  h += '<div class="fv-next">'+(n>1?'<button class="mini" data-fday="'+(n-1)+'">← 前のSTEP</button>':'')+
+       (n<5?'<button class="mini" data-fday="'+(n+1)+'">次のSTEP →</button>':'')+'</div></div>';
+  h += '<button class="mini" id="fvBack" style="margin-bottom:14px;">'+(VG.on?'← 一覧にもどる':'← 今日の記録にもどる')+'</button>';
   $('view-five').innerHTML = h;
   Array.prototype.forEach.call($('view-five').querySelectorAll('.fvta'), function(el){
     el.addEventListener('input', function(){ S.five['v_'+el.dataset.fk+n] = el.value; });
@@ -5116,7 +5306,7 @@ function renderFive(){
   Array.prototype.forEach.call($('view-five').querySelectorAll('[data-fday]'), function(b){
     b.addEventListener('click', function(){ openFive(Number(b.dataset.fday)); });
   });
-  $('fvBack').addEventListener('click', function(){ showView('record'); renderRecord(S.diary); });
+  $('fvBack').addEventListener('click', fiveBack);
 }
 function renderFiveSave(){
   if(S.view!=='five') return;
@@ -5131,11 +5321,14 @@ function saveFive(){
   if(!any){ toast('ひとことだけでも書いてから、保存してください'); return; }
   btn.disabled = true; btn.textContent = '保存中…';
   var reqs = [];
-  if(vals.daily!=null){
+  /* 3日目の動画は「毎日の振り返りに送る」と案内しているので、今日の記録にも残す */
+  var send = vals.daily;
+  if(n===3) send = [vals.when3 ? 'いつやる：'+vals.when3 : '', vals.min3 ? '最低ライン：'+vals.min3 : ''].filter(Boolean).join('／') || null;
+  if(send!=null){
     var data = {date:S.today};
     var old = String((diaryOf(S.today)||{})['その日の気づき']||'');
-    var line = '【'+D.t+'】'+vals.daily;
-    data['その日の気づき'] = old ? (old+'\n'+line) : line;
+    var line = '【'+D.t+'】'+send;
+    data['その日の気づき'] = old.indexOf(line)>=0 ? old : (old ? (old+'\n'+line) : line);
     reqs.push(api('saveDaily',{data:data}).then(function(){
       S.diaryToday = S.diaryToday || {date:S.today};
       S.diaryToday['その日の気づき'] = data['その日の気づき'];
@@ -5152,8 +5345,11 @@ function saveFive(){
   Promise.all(reqs).then(function(){
     fiveMark(n);
     btn.disabled=false; btn.textContent='保存する';
-    toast(D.t+'のぶん、保存しました！');
-    renderFive();
+    toast('STEP '+n+' を保存しました');
+    /* 今日の記録の欄にも反映する。古い欄のまま「保存する」を押すと、いま書いた内容が消えるため */
+    if(send!=null && !S.dirty && !S.recDate) renderRecord(S.diaryToday);
+    if(VG.on) villageAfterSave(n);
+    else renderFive();
   }).catch(function(e){
     btn.disabled=false; btn.textContent='保存する';
     toast('保存できませんでした。もう一度お試しください');
@@ -5161,8 +5357,150 @@ function saveFive(){
 }
 document.addEventListener('click', function(e){
   var t = e.target && e.target.closest ? e.target.closest('[data-open5]') : null;
-  if(t){ e.preventDefault(); openFive(); }
+  if(!t) return;
+  e.preventDefault();
+  /* 「あとで」で抜けた人は、このカードから一覧に戻る */
+  if(villageState()==='later') villageEnter(); else openFive();
 });
+
+/* ============================================================
+ * はじめの5ステップ（初めての人だけに出る入口）
+ * 下のタブを隠して、ステップを1つずつ開く。
+ * 端末の状態 bm_village … on(表示中) / later(あとで) / done(終えた) / off(出さない)
+ * 機種変更で最初に戻らないように、目標設定のデータにも vg_state と vg_done を持たせる
+ * ============================================================ */
+var VG = { on:false, decided:false, checking:false, just:0, msg:false };
+/* そのステップを終えたときに出す、動画の言葉 */
+var VG_AFTER = [
+  '返事は、イエスかハイか。',
+  '体重は手段。目的は、見た目とその先の毎日です。',
+  '体は、やってきたことでできています。',
+  '完璧にやる人より、戻ってこられる人が変わります。'
+];
+function villageState(){ try{ return localStorage.getItem('bm_village')||''; }catch(e){ return ''; } }
+function villageStore(v){ try{ localStorage.setItem('bm_village', v); }catch(e){} }
+function villageNext(){ var d=fiveDone(); for(var i=1;i<=5;i++) if(!d[i]) return i; return 0; }
+function villageOpenable(n){ return !!fiveDone()[n] || n===villageNext(); }
+function villageSaveServer(){
+  var state = villageState(), d = fiveDone(), bits = '';
+  if(!state || state==='off') return;
+  for(var i=1;i<=5;i++) bits += d[i] ? '1' : '0';
+  var write = function(){
+    var g = {}; var o = S.work.goal || {};
+    for(var x in o) g[x] = o[x];
+    g.vg_state = state; g.vg_done = bits;
+    S.work.goal = g;
+    return api('saveWork',{data:{kind:'goal', data:g}});
+  };
+  /* 中身を読めていないときは書かない（目標設定を消さないため） */
+  var p = S.work ? write() : api('getWork',{}).then(function(r){ S.work=(r&&r.work)||{}; return write(); });
+  p.catch(function(){});
+}
+function villageHasText(o){
+  return !!o && Object.keys(o).some(function(k){
+    return k!=='date' && o[k]!=null && String(o[k]).replace(/\s/g,'')!=='';
+  });
+}
+function villageBoot(d){
+  if(VG.decided){ return; }
+  var st = villageState();
+  if(st){
+    VG.decided = true;
+    if(st==='on') villageEnter();
+    return;
+  }
+  if(d.isCoach){ VG.decided = true; villageStore('off'); return; }
+  if(!S.idToken){ return; }               /* 本人確認が終わってから調べる */
+  if(VG.checking){ return; }
+  VG.checking = true;
+  if(!S.hadCache) $('loading').classList.remove('hidden');
+  Promise.all([api('getWork',{}), api('getLog',{limit:5})]).then(function(r){
+    var work = (r[0]&&r[0].work)||{}, days = (r[1]&&r[1].days)||[];
+    S.work = work;
+    var goal = work.goal || {};
+    if(goal.vg_state){
+      /* 別の端末で始めた人は、続きから */
+      var done = String(goal.vg_done||'');
+      for(var i=1;i<=5;i++) if(done.charAt(i-1)==='1') fiveMark(i);
+      st = goal.vg_state;
+    }else{
+      var used = d.hasKarte || days.length>0 || fiveCount()>0 || villageHasText(d.todayDiary) ||
+                 Object.keys(d.autoclin||{}).length>0 ||
+                 Object.keys(work).some(function(k){ return work[k] && Object.keys(work[k]).length>0; });
+      st = used ? 'off' : 'on';
+    }
+    if(st==='on' && !villageNext()) st = 'done';
+    VG.decided = true;
+    villageStore(st);
+    $('loading').classList.add('hidden');
+    if(st==='on' && !S.dirty){
+      villageEnter();
+      if(!goal.vg_state) villageSaveServer();
+    }else if(S.view==='record' && !S.dirty && !S.recDate){
+      renderRecord(S.diaryToday);
+    }
+  }).catch(function(){
+    VG.checking = false;                  /* 調べられなければ、次に開いたときに決める */
+    $('loading').classList.add('hidden');
+  });
+}
+function villageEnter(){
+  VG.on = true;
+  document.body.classList.add('village');
+  document.querySelector('header').firstChild.textContent = 'はじめの5ステップ';
+  showView('village');
+  renderVillage();
+}
+function villageLeave(){
+  VG.on = false;
+  document.body.classList.remove('village');
+  document.querySelector('header').firstChild.textContent = '痩せ体質完成ノート';
+  renderRecord(S.diaryToday);
+  showView('record');
+}
+function villageAfterSave(n){
+  if(!villageNext()){
+    villageStore('done');
+    VG.msg = true;
+    villageSaveServer();
+    villageLeave();
+    return;
+  }
+  VG.just = n;
+  villageSaveServer();
+  showView('village');
+  renderVillage();
+}
+function villageDoneHtml(){
+  if(!VG.msg) return '';
+  return '<div class="vg-win">5つのステップ、完了です！<br>今日からは毎日の記録をつけていきましょう。</div>';
+}
+function renderVillage(){
+  var done = fiveDone(), next = villageNext(), count = fiveCount();
+  var h = '<div class="vg-head"><b>'+(!count ? '運動の前に、<br>5つだけ準備します' : (count===4 ? 'あとひとつです' : 'あと'+(5-count)+'ステップです'))+'</b>'+
+          '<p>動画は1本5分ほど。見たら、下の欄に書くだけです。家事の合間や寝る前にどうぞ！</p><div class="vg-bar">';
+  for(var i=1;i<=5;i++) h += '<i'+(done[i]?' class="on"':'')+'></i>';
+  h += '</div></div>';
+  FIVE_DAYS.forEach(function(x){
+    var n=x.n, cls = done[n] ? 'done' : (n===next ? 'now' : 'lock');
+    h += '<button class="vg-spot '+cls+'" data-vg="'+n+'"><em>'+(done[n]?'✓':'0'+n)+'</em><div>'+
+         '<small>STEP '+n+'</small>'+x.title+'</div></button>';
+  });
+  if(VG.just) h += '<div class="vg-note"><b>STEP '+VG.just+' 完了</b>'+VG_AFTER[VG.just-1]+'</div>';
+  h += '<button class="btn-save" id="vgGo" style="margin-top:14px;">'+
+       (!count ? 'STEP 1 をはじめる' : 'STEP '+next+' へ進む')+'</button>';
+  h += '<button class="vg-later" id="vgLater">あとで（いつもの画面へ）</button>';
+  $('view-village').innerHTML = h;
+  Array.prototype.forEach.call($('view-village').querySelectorAll('[data-vg]'), function(b){
+    b.addEventListener('click', function(){ openFive(Number(b.dataset.vg)); });
+  });
+  $('vgGo').addEventListener('click', function(){ openFive(next); });
+  $('vgLater').addEventListener('click', function(){
+    villageStore('later');
+    villageSaveServer();
+    villageLeave();
+  });
+}
 
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function alert2(msg){ toast(msg); }
