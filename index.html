@@ -3693,6 +3693,25 @@ function fmt(v){ return (v==='' || v==null)?'—':v; }
  * ============================================================ */
 var WDAY = ['月','火','水','木','金','土','日'];
 var PH_NO = { '緩める':1, '伸ばす':2, '支える':3, '鍛える':4 };
+/* 同じフェーズの中は、部位で並べる。中枢が先、末端が最後。
+ * 中枢は 背骨 → 体幹 → 股関節 → 骨盤（お尻）の順。表にない部位は最後 */
+var BODY_NO = {
+  '首':1, '胸椎':2, '背骨(胸椎)':2, '背中':3, '腰':4,
+  '肋骨':5, '胸':6, '脇腹':7, '脇腰':7, '体幹・お腹':8,
+  '股関節':10, 'お尻':11,
+  '肩甲骨':20, '肩':21,
+  '内もも':30, 'もも前':31, 'もも裏':31, '外もも':31,
+  'すね':40, 'ふくらはぎ':40,
+  '腕':50,
+  '足首':60, '足趾':61
+};
+/* 並べる順の点数。フェーズが先、その中で部位 */
+function exRank(id){
+  var x = (S.selInfo && S.selInfo[id]) || {};
+  var p = PH_NO[x.phase||''] || 99;
+  var b = BODY_NO[x.body||''] || 99;
+  return p*100 + b;
+}
 
 /* 前に見た宿題を端末に覚えておく。次に開いたとき、待たずに出すため。
  * あくまで見た目を先に出すだけで、すぐ裏で新しいものを取りにいって置きかえる */
@@ -4208,7 +4227,7 @@ function renderAssign(){
      '空にしておくと、うすい字で出ている全員共通の回数が出ます。セット数が1のときは出ません</div>'+
      '<button class="mini" id="btnSort" style="margin:8px 0 4px;">'+
      (S.menus.length>1 ? 'メニュー'+(S.cur+1)+'を' : 'いまのメニューを')+
-     ' 緩める→伸ばす→支える→鍛える の順に並べる</button>'+
+     ' 緩める→伸ばす→支える→鍛える、同じ中は背骨→股関節→末端の順に並べる</button>'+
      '<div id="selList"></div>'+
      '<button class="mini" id="btnMenuAdd" style="margin-top:4px;">＋ メニューをもう1つ足す</button>'+
      '<button class="btn-save" id="btnAssign" style="margin-top:12px;">この内容で出す</button></div>';
@@ -4242,11 +4261,10 @@ function renderAssign(){
       return;
     }
     m.ids = m.ids.slice().map(function(id,i){
-      var p = (S.selInfo[id]||{}).phase || '';
-      return { id:id, i:i, r:(PH_NO[p] || 99) };
+      return { id:id, i:i, r:exRank(id) };
     }).sort(function(a,b){ return a.r-b.r || a.i-b.i; }).map(function(x){ return x.id; });
     renderSel();
-    toast('メニュー'+(S.cur+1)+'を 緩める→伸ばす→支える→鍛える の順にしました');
+    toast('メニュー'+(S.cur+1)+'を フェーズ順・部位順（背骨→股関節→末端）にしました');
   });
   $('btnFind').addEventListener('click', doFind);
   $('btnAssign').addEventListener('click',function(){
@@ -4973,7 +4991,7 @@ function pickMenu(mi){
   });
   var sb = $('btnSort');
   if(sb && S.menus.length > 1){
-    sb.textContent = 'メニュー' + (S.cur + 1) + 'を 緩める→伸ばす→支える→鍛える の順に並べる';
+    sb.textContent = 'メニュー' + (S.cur + 1) + 'を 緩める→伸ばす→支える→鍛える、同じ中は背骨→股関節→末端の順に並べる';
   }
 }
 
@@ -5023,10 +5041,10 @@ function addToSel(id){
   if(S.cur==null || S.cur>=S.menus.length) S.cur=0;
   var m = S.menus[S.cur];
   if(m.ids.indexOf(id)>=0){ toast('このメニューにもう入っています'); return; }
-  var r = PH_NO[(S.selInfo[id]||{}).phase||''] || 99;
+  var r = exRank(id);
   var at = m.ids.length;
   for(var i=0;i<m.ids.length;i++){
-    var ri = PH_NO[(S.selInfo[m.ids[i]]||{}).phase||''] || 99;
+    var ri = exRank(m.ids[i]);
     if(ri > r){ at = i; break; }
   }
   m.ids.splice(at, 0, id);
