@@ -828,7 +828,7 @@ var CONFIG = {
 
 /* ================= 共通状態 ================= */
 /* この画面の版。GitHubへ上げるたびに上げる。GASの CONFIG.APP_VER と合わせる */
-var APP_VER = '20261219a';
+var APP_VER = '20261219b';
 var S = { idToken:null, accessToken:null, name:'', today:'', shootDates:[], round:1, karte:null,
           recDate:'', diaryToday:null,   /* recDate が空なら今日のぶんを書いている */
           nextSession:null };           /* エルメの予約から来る次のセッション */
@@ -1069,7 +1069,6 @@ function boot(){
     bootCacheWrite(d);
     applyBoot(d, true);
     acResumePending();   /* 合い言葉切れで送れなかった書きかけを、自動で送り直す */
-    if(S.isCoach) showBootMs(Date.now() - t0);
   }).catch(function(e){
     if(c) toast('最新にできませんでした。前回の内容を出しています');
     else fail('読み込みに失敗しました。電波の良い場所でもう一度お試しください');
@@ -4055,8 +4054,10 @@ function applyStudent(d){
 function openStudent(lineId){
   $('view-coach').innerHTML='<div class="empty">読み込んでいます…</div>';
   S.cur = 0;
+  if(S.stuMem) S.stuMem[lineId]=null;
   api('coachOpen',{data:{lineId:lineId}}).then(function(d){
     applyStudent(d);
+    stuPrefetch(lineId);
   }).catch(function(){ toast('開けませんでした'); renderCoachHome(); });
 }
 function openStudentOld(lineId){
@@ -4122,7 +4123,50 @@ function mergeSet(r, mode){
   renderAssign();
 }
 
+/* 受講生ごとの記録・写真を、開いている間は手元に持つ。
+ * 宿題 ⇔ 写真 ⇔ 記録を行き来するたびにサーバーへ取りに行かないため */
+function stuMem(id){ S.stuMem=S.stuMem||{}; return S.stuMem[id]||(S.stuMem[id]={}); }
+function stuDetailData(lineId){
+  var m=stuMem(lineId);
+  if(m.detail) return m.detail;
+  var pr=api('coachDetail',{data:{lineId:lineId}});
+  pr.catch(function(){ if(m.detail===pr) m.detail=null; });
+  return (m.detail=pr);
+}
+function stuPhotosAll(lineId){
+  var m=stuMem(lineId);
+  if(m.photos) return m.photos;
+  var getP=function(r){ return api('coachPhotos',{data:{lineId:lineId, round:r||0}}); };
+  var pr=getP(0).then(function(p){
+    var others=(p.rounds||[]).map(function(x){return x.round;})
+      .filter(function(r){return r!==p.round;});
+    return Promise.all(others.map(function(r){ return getP(r).catch(function(){return null;}); }))
+      .then(function(olds){
+        var list=olds.filter(Boolean); list.push(p);
+        list.sort(function(a,b){return a.round-b.round;});
+        return {latest:p, list:list};
+      });
+  });
+  pr.catch(function(){ if(m.photos===pr) m.photos=null; });
+  return (m.photos=pr);
+}
+function stuPhotosData(lineId, round){
+  return stuPhotosAll(lineId).then(function(a){
+    var p=a.latest;
+    if(round){ var hit=a.list.filter(function(x){return x.round===round;})[0]; if(hit) p=hit; }
+    return {p:p, list:a.list};
+  });
+}
+/* 受講生を開いたら、裏で記録と写真を先に取っておく */
+function stuPrefetch(lineId){
+  setTimeout(function(){
+    if(!S.target || S.target.lineId!==lineId) return;
+    stuDetailData(lineId).catch(function(){});
+    stuPhotosAll(lineId).catch(function(){});
+  }, 200);
+}
 function renderAssign(){
+  S.coachTok=(S.coachTok||0)+1;
   document.body.classList.add('wide');   /* メニューを横に並べるので広く使う */
   var d=S.target, c=S.coach;
   var me=(c.students.filter(function(s){return s.lineId===d.lineId;})[0]||{});
@@ -4296,6 +4340,7 @@ function bindCoachAc(lineId){
       btn.disabled = true; btn.textContent = '保存中…';
       api('coachAutoclinComment', {data:{lineId:lineId, no:no, comment:ta.value}}).then(function(){
         btn.disabled = false; btn.textContent = 'コメントを保存'; toast('保存しました');
+        stuMem(lineId).detail=null; stuDetailData(lineId).catch(function(){});
       }).catch(function(e){
         btn.disabled = false; btn.textContent = 'コメントを保存';
         toast('保存できませんでした：'+String(e.message||e));
@@ -4307,8 +4352,10 @@ function renderStuDetail(){
   var d=S.target, c=S.coach;
   var me=(c.students.filter(function(s){return s.lineId===d.lineId;})[0]||{});
   document.body.classList.add('wide');
+  var tok=S.coachTok=(S.coachTok||0)+1;
   $('view-coach').innerHTML='<div class="card"><div class="empty">記録を集めています…</div></div>';
-  api('coachDetail',{data:{lineId:d.lineId}}).then(function(p){
+  stuDetailData(d.lineId).then(function(p){
+    if(tok!==S.coachTok) return;          /* もう別の画面に移っている */
     var days=((p.log&&p.log.days)||[]).slice().sort(function(a,b){
       return String(a.date)<String(b.date) ? -1 : 1;   /* 古い順にそろえる */
     });
@@ -4394,19 +4441,12 @@ function renderStuPhotos(round){
   var d=S.target, c=S.coach;
   var me=(c.students.filter(function(s){return s.lineId===d.lineId;})[0]||{});
   document.body.classList.add('wide');
+  var tok=S.coachTok=(S.coachTok||0)+1;
   $('view-coach').innerHTML='<div class="card"><div class="empty">写真を集めています…</div></div>';
-  var getP=function(r){ return api('coachPhotos',{data:{lineId:d.lineId, round:r||0}}); };
-  getP(round||0).then(function(p){
-    /* 全部の回を取る（左から 1回目 → 最新。原本ノートと同じ並び。横にドラッグして見る） */
-    var others=(p.rounds||[]).map(function(x){return x.round;})
-      .filter(function(r){return r!==p.round;});
-    return Promise.all(others.map(function(r){ return getP(r).catch(function(){return null;}); }))
-      .then(function(olds){
-        var list=olds.filter(Boolean); list.push(p);
-        list.sort(function(a,b){return a.round-b.round;});
-        return {p:p, list:list};
-      });
-  }).then(function(r){
+  /* 全部の回を取る（左から 1回目 → 最新。原本ノートと同じ並び。横にドラッグして見る）。
+   * 一度取った分は手元にあるので、2回目からはすぐ出る */
+  stuPhotosData(d.lineId, round||0).then(function(r){
+    if(tok!==S.coachTok) return;          /* もう別の画面に移っている */
     var p=r.p, list=r.list;
     S.photoView=p; S.photoViews={};
     list.forEach(function(x){ S.photoViews[x.round]=x; });
@@ -4540,9 +4580,12 @@ function openPhotoBig(no, round){
   var close=function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); };
   ov.querySelector('#btnPhClose').addEventListener('click', close);
   ov.addEventListener('click',function(ev){ if(ev.target===ov) close(); });
+  var m=stuMem(p.lineId); m.big=m.big||{};
+  var bk=p.round+'_'+no;
+  var setBig=function(src){ var img=ov.querySelector('.phbody img'); if(img && src) img.src=src; };
+  if(m.big[bk]){ setBig(m.big[bk]); return; }
   api('coachPhotoOne',{data:{lineId:p.lineId, round:p.round, no:no}}).then(function(r){
-    var img=ov.querySelector('.phbody img');
-    if(img && r && r.img) img.src=r.img;
+    if(r && r.img){ m.big[bk]=r.img; setBig(r.img); }
   }).catch(function(){});
 }
 
@@ -5234,6 +5277,9 @@ function fiveCount(){ var d=fiveDone(), c=0; for(var i=1;i<=5;i++) if(d[i]) c++;
 function fiveCardHtml(){
   var c = fiveCount();
   if(c>=5) return '';
+  /* 初めての受講生だけ（コーチ・前から使っている人には出さない） */
+  var vs = villageState();
+  if(vs!=='on' && vs!=='later') return '';
   var dots=''; for(var i=1;i<=5;i++) dots+='<i'+(i<=c?' class="on"':'')+'></i>';
   return '<div class="card fivecard"><h2>はじめの5ステップ</h2>'+
     '<div class="fsub">'+(c===0 ? '動画は1本5分。見たら、下に書くだけです' : (c+'ステップ終わりました。あと'+(5-c)+'つです！'))+'</div>'+
@@ -5406,7 +5452,8 @@ function villageBoot(d){
   var st = villageState();
   if(st){
     VG.decided = true;
-    if(st==='on') villageEnter();
+    /* 一度見た人には、もう画面いっぱいには出さない（カードから開ける） */
+    if(st==='on') villageStore('later');
     return;
   }
   if(d.isCoach){ VG.decided = true; villageStore('off'); return; }
@@ -5423,6 +5470,7 @@ function villageBoot(d){
       var done = String(goal.vg_done||'');
       for(var i=1;i<=5;i++) if(done.charAt(i-1)==='1') fiveMark(i);
       st = goal.vg_state;
+      if(st==='on') st = 'later';          /* 別の端末で一度見ている */
     }else{
       var used = d.hasKarte || days.length>0 || fiveCount()>0 || villageHasText(d.todayDiary) ||
                  Object.keys(d.autoclin||{}).length>0 ||
@@ -5435,7 +5483,8 @@ function villageBoot(d){
     $('loading').classList.add('hidden');
     if(st==='on' && !S.dirty){
       villageEnter();
-      if(!goal.vg_state) villageSaveServer();
+      villageStore('later');              /* 画面いっぱいに出すのは、この1回だけ */
+      villageSaveServer();
     }else if(S.view==='record' && !S.dirty && !S.recDate){
       renderRecord(S.diaryToday);
     }
