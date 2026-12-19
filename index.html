@@ -724,6 +724,12 @@
   /* 写真の入れかえパネル */
   .ph-edit{margin-top:10px;padding:12px;border-radius:12px;background:var(--accent-weak);}
   .ph-edit .shots{margin-top:8px;}
+  /* 写真の順番を変える ← → */
+  .shot .mv{display:flex;gap:6px;margin-top:6px;}
+  .shot .mv button{flex:1;height:40px;padding:0;font-size:19px;line-height:1;border-radius:9px;
+    border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font-family:inherit;}
+  .shot .mv button:active{background:rgba(127,127,127,.25);}
+  .shot .mv button:disabled{opacity:.25;}
   .shot .x{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:13px;border:none;
            background:rgba(0,0,0,.62);color:#fff;font-size:15px;font-weight:700;line-height:26px;
            padding:0;cursor:pointer;}
@@ -5067,14 +5073,15 @@ function drawPhotoEdit(id){
   var ps = x.photos || [];
   var h='<div class="ph-edit">';
 
-  h+='<div class="ex-body"><b>'+esc(id)+'</b> の写真。いらないものは × で消せます。<br>'+
-     'マスターから消えるので、ほかの受講生の画面でも消えます</div>';
+  h+='<div class="ex-body"><b>'+esc(id)+'</b> の写真。← → で順番を変えられます。いらないものは × で消せます。<br>'+
+     'マスターが変わるので、ほかの受講生の画面にも反映されます</div>';
   if(ps.length){
     h+='<div class="shots">';
     ps.forEach(function(u,i){
       h+='<div class="shot"><img src="'+esc(thumb(u,300))+'" loading="lazy" decoding="async" alt="">'+
          '<span class="n">'+(i+1)+'</span>'+
-         '<button class="x" data-ph="'+esc(id)+'" data-i="'+i+'">×</button></div>';
+         '<button class="x" data-ph="'+esc(id)+'" data-i="'+i+'">×</button>'+
+         (ps.length>1 ? moveBtns(i, ps.length) : '')+'</div>';
     });
     h+='</div>';
   } else {
@@ -5094,6 +5101,11 @@ function drawPhotoEdit(id){
   h+='</div>';
   box.innerHTML=h;
 
+  Array.prototype.forEach.call(box.querySelectorAll('[data-mv]'),function(b){
+    b.addEventListener('click',function(){
+      movePhoto(id, Number(b.dataset.i), Number(b.dataset.mv));
+    });
+  });
   Array.prototype.forEach.call(box.querySelectorAll('[data-ph]'),function(b){
     b.addEventListener('click',function(){ delPhoto(b.dataset.ph, Number(b.dataset.i), b); });
   });
@@ -5143,6 +5155,67 @@ $('fileAdd').addEventListener('change',function(){
     togglePhotoEdit(id);
   }).catch(function(e){ toast(String(e.message||'足せませんでした')); });
 });
+
+function moveBtns(i, n){
+  return '<div class="mv">'+
+    '<button type="button" data-mv="-1" data-i="'+i+'" aria-label="'+(i+1)+'枚目を前へ"'+(i===0?' disabled':'')+'>←</button>'+
+    '<button type="button" data-mv="1" data-i="'+i+'" aria-label="'+(i+1)+'枚目を後ろへ"'+(i===n-1?' disabled':'')+'>→</button></div>';
+}
+
+/* i枚目を dir（-1＝前 / 1＝後ろ）へ1つ動かした、新しい配列を返す */
+function swapped(list, i, dir){
+  var a=list.slice(), j=i+dir;
+  if(j<0 || j>=a.length) return a;
+  var t=a[i]; a[i]=a[j]; a[j]=t;
+  return a;
+}
+
+/* 描き直しても、書きかけのコツ・メモと、写真の横スクロール位置は残す */
+function redrawPhotoEdit(id){
+  var box=$('phedit-'+id);
+  if(!box || !box.innerHTML) return;
+  var tt=box.querySelector('[data-tips]'), tn=box.querySelector('[data-note]'), sc=box.querySelector('.shots');
+  var tips=tt?tt.value:null, note=tn?tn.value:null, x=sc?sc.scrollLeft:0;
+  drawPhotoEdit(id);
+  tt=box.querySelector('[data-tips]'); tn=box.querySelector('[data-note]'); sc=box.querySelector('.shots');
+  if(tt && tips!==null) tt.value=tips;
+  if(tn && note!==null) tn.value=note;
+  if(sc) sc.scrollLeft=x;
+}
+
+/* 写真の順番を変えて、そのままマスターへ保存する */
+function movePhoto(id, i, dir){
+  var box=$('phedit-'+id);
+  var info=S.selInfo[id];
+  if(!box || !info || !info.photos) return;
+  var next=swapped(info.photos, i, dir);
+  Array.prototype.forEach.call(box.querySelectorAll('[data-mv],[data-ph],[data-addph]'),function(b){ b.disabled=true; });
+  toast('順番を保存しています…');
+  api('coachSortPhoto',{data:{exId:id, photos:next}}).then(function(r){
+    if(S.selInfo[id]) S.selInfo[id].photos=r.photos;
+    toast('順番を保存しました');
+    /* 一覧のほうの小さい写真も入れ替える。開いている欄は閉じない */
+    var ed=$('phedit-'+id);
+    var keep=ed?ed.innerHTML:'';
+    var tips=null, note=null, sx=0;
+    if(keep){
+      var a=ed.querySelector('[data-tips]'), c=ed.querySelector('[data-note]'), d=ed.querySelector('.shots');
+      tips=a?a.value:null; note=c?c.value:null; sx=d?d.scrollLeft:0;
+    }
+    renderSel();
+    ed=$('phedit-'+id);
+    if(ed && keep){
+      drawPhotoEdit(id);
+      var a2=ed.querySelector('[data-tips]'), c2=ed.querySelector('[data-note]'), d2=ed.querySelector('.shots');
+      if(a2 && tips!==null) a2.value=tips;
+      if(c2 && note!==null) c2.value=note;
+      if(d2) d2.scrollLeft=sx;
+    }
+  }).catch(function(e){
+    toast('順番を変えられませんでした：'+String(e.message||e));
+    redrawPhotoEdit(id);
+  });
+}
 
 function delPhoto(id, i, btn){
   if(!confirm(id+' の '+(i+1)+'枚目を消します。元に戻せません。よろしいですか？')) return;
@@ -5194,7 +5267,7 @@ function renderNewEx(){
   S.newPhotos=[];
   var h='<div class="card"><div class="hw-head"><span class="hw-set">種目を新しく作る</span></div>'+
         '<button class="mini" id="btnBack2">← もどる</button></div><div class="card">'+
-     '<div class="field"><label>写真（5枚まで。左から順に1、2、3…になります）</label>'+
+     '<div class="field"><label>写真（5枚まで。左から順に1、2、3…になります。← → で順番を変えられます）</label>'+
      '<button class="btn-sub" id="btnPickEx">写真を選ぶ</button>'+
      '<div class="shots" id="newShots" style="margin-top:10px;"></div></div>'+
      '<div class="field"><label>やり方</label>'+
@@ -5240,9 +5313,26 @@ $('fileEx').addEventListener('change',function(){
 function drawNewShots(){
   var h='';
   (S.newPhotos||[]).forEach(function(b,i){
-    h+='<div class="shot"><img src="'+b.dataUrl+'" alt=""><span class="n">'+(i+1)+'</span></div>';
+    h+='<div class="shot"><img src="'+b.dataUrl+'" alt=""><span class="n">'+(i+1)+'</span>'+
+       '<button type="button" class="x" data-rm="'+i+'" aria-label="'+(i+1)+'枚目を外す">×</button>'+
+       (S.newPhotos.length>1 ? moveBtns(i, S.newPhotos.length) : '')+'</div>';
   });
-  var el=$('newShots'); if(el) el.innerHTML=h;
+  var el=$('newShots'); if(!el) return;
+  var sx=el.scrollLeft;
+  el.innerHTML=h;
+  el.scrollLeft=sx;
+  Array.prototype.forEach.call(el.querySelectorAll('[data-mv]'),function(b){
+    b.addEventListener('click',function(){
+      S.newPhotos=swapped(S.newPhotos, Number(b.dataset.i), Number(b.dataset.mv));
+      drawNewShots();
+    });
+  });
+  Array.prototype.forEach.call(el.querySelectorAll('[data-rm]'),function(b){
+    b.addEventListener('click',function(){
+      S.newPhotos.splice(Number(b.dataset.rm),1);
+      drawNewShots();
+    });
+  });
 }
 
 function saveNewEx(){
